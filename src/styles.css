@@ -53,9 +53,10 @@ footer { position: absolute; z-index: 5; left: 40px; right: 40px; bottom: 35px; 
 .cases-intro h1 .display-line-muted { color: #888; }
 .cases-lede { max-width: 440px; margin: 0; color: #aaa; font-size: 18px; line-height: 1.45; }
 .case-brand-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 68px; align-items: center; justify-items: center; gap: 22px 34px; max-width: 1360px; margin: -52px auto 76px; padding: 28px 0; border-top: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.12); }
-.case-brand-grid img { display: block; width: min(100%, 160px); height: 48px; object-fit: contain; opacity: .8; transition: opacity .2s ease; }
+.case-brand-grid img { display: block; width: min(100%, 160px); height: 48px; object-fit: contain; opacity: .8; transform: translateY(14px); animation: case-brand-enter .58s cubic-bezier(.2,.75,.25,1) both; transition: opacity .2s ease; }
 .case-brand-grid img[src*="criosfera-negative"] { width: 56px; height: 56px; }
 .case-brand-grid img:hover { opacity: 1; }
+@keyframes case-brand-enter { to { opacity: .8; transform: translateY(0); } }
 .cases-search { position: relative; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 24px; max-width: 1280px; margin: -36px auto 80px; }
 .cases-search-control { position: relative; width: min(520px, 100%); min-width: 0; }
 .cases-search-field { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; height: 52px; border-bottom: 1px solid rgba(255,255,255,.28); transition: border-color .2s ease; }

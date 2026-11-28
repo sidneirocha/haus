@@ -396,7 +396,7 @@ const caseBrandLogos = [
 
 function CaseBrandGrid() {
   return <section className="case-brand-grid" aria-label="Marcas do portfólio">
-    {caseBrandLogos.map(logo => <img key={logo.file} src={sitePath(`/assets/client-logos/${logo.file}`)} alt={`Logo ${logo.name}`} loading="lazy" decoding="async" />)}
+    {caseBrandLogos.map((logo, index) => <img key={logo.file} style={{ animationDelay: `${index * 45}ms` }} src={sitePath(`/assets/client-logos/${logo.file}`)} alt={`Logo ${logo.name}`} loading="lazy" decoding="async" />)}
   </section>
 }
 
