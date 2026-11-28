@@ -211,6 +211,7 @@ footer { position: absolute; z-index: 5; left: 40px; right: 40px; bottom: 35px; 
 .case-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
 .case-link { display: inline-flex; align-items: center; gap: 12px; padding: 12px 0; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); font-size: 15px; transition: gap .3s ease, color .3s ease, border-color .3s ease; }
 .case-share-link { border-top: 0; border-right: 0; border-left: 0; background: transparent; font: inherit; cursor: pointer; }
+.case-share-icon { color: #0fdb68; flex: none; }
 .case-link span { color: #0fdb68; font-size: 20px; line-height: .7; }
 .case-link:hover, .case-link:focus-visible { gap: 20px; color: #0fdb68; border-color: #0fdb68; }
 .case-link:focus-visible { outline: 1px solid #0fdb68; outline-offset: 6px; }

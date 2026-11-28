@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactElement, TouchEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { Share2 } from 'lucide-react'
 import { CrmRoute } from './crm/CrmApp'
 
 const sitePath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
@@ -30,8 +31,8 @@ const defaultCards: Card[] = [
   { id: '02', image: '/assets/card-08.png', title: 'Dona Cervejaria', depth: 80, offset: 100, active: true },
   { id: '03', image: '/assets/cases/centro-oeste/site-02.webp', title: 'Centro Oeste Laticínio', depth: 50, offset: -20, active: true },
   { id: '04', image: '/assets/card-01.jpg', title: 'OS Turbo', depth: -50, offset: 120, active: true },
-  { id: '05', image: '/assets/card-02.png', title: 'Checkin', depth: -10, offset: 0, active: true },
-  { id: '06', image: '/assets/card-04.png', title: 'Guardasol', depth: -40, offset: -90, active: true },
+  { id: '05', image: '/assets/cases/checkin/cover-checkin.webp', title: 'Checkin', depth: -10, offset: 0, active: true },
+  { id: '06', image: '/assets/cases/guardasol/cover-guardasol.webp', title: 'Guardasol', depth: -40, offset: -90, active: true },
   { id: '07', image: '/assets/card-05.jpg', title: 'Santa Casa — Processos Seletivos', depth: 40, offset: -70, active: true },
   { id: '08', image: '/assets/cases/criosfera/website-cover.webp', title: 'Missão Criosfera 1', depth: 60, offset: 0, active: true },
   { id: '09', image: '/assets/cases/bfx-website/arrows-cover.webp', title: 'BFX Empresarial', depth: -20, offset: 40, active: true },
@@ -66,13 +67,13 @@ const caseStudies: CaseStudy[] = [
   { id: 'mana-poke', image: '/assets/card-01.jpg', images: ['/assets/cases/mana-poke-updated/01.png', '/assets/cases/mana-poke-updated/02.png', '/assets/cases/mana-poke-updated/03.png', '/assets/cases/mana-poke-updated/04.png', '/assets/cases/mana-poke-updated/05.png', '/assets/cases/mana-poke-updated/06.png', '/assets/cases/mana-poke-updated/07.png', '/assets/cases/mana-poke-updated/08.png', '/assets/cases/mana-poke-updated/09.png', '/assets/cases/mana-poke-updated/10.png', '/assets/cases/mana-poke-updated/11.png'], category: 'Landing Page', title: 'Mana Poke', description: 'Em colaboração com a Barbas.digital, desenvolvemos um layout para a página dos franqueados da Mana Poke, com acesso simples a informações e recursos essenciais para suas operações.', service: 'UI / UX', year: '2023', showCaseLink: false },
   { id: 'dona', image: '/assets/card-02.png', images: ['/assets/cases/dona/01.png', '/assets/cases/dona/03.png'], category: 'Packshot 3D', title: 'Dona Cervejaria', description: 'Packshots 3D para os novos lançamentos da cervejaria, com atenção especial ao nível de detalhe necessário para representar cada material.', service: 'Modelo 3D', year: '2018', url: 'https://cervejariadona.com.br/' },
   { id: 'os-turbo', image: '/assets/card-04.png', images: ['/assets/cases/os-turbo/ui-01.png', '/assets/cases/os-turbo/ui-02.png', '/assets/cases/os-turbo/ui-03.png', '/assets/cases/os-turbo/ui-04.png', '/assets/cases/os-turbo/ui-05.png'], category: 'Sistema', title: 'OS Turbo', description: 'Sistema de gestão para oficinas que centraliza ordens de serviço, orçamentos, catálogo, checklist fotográfico, WhatsApp e relatórios financeiros.', browserType: 'SaaS', year: '2025', url: 'https://app.osturbo.com.br/' },
-  { id: 'checkin', image: '/assets/card-05.jpg', images: ['/assets/cases/checkin/original-01.png', '/assets/cases/checkin/original-02.png', '/assets/cases/checkin/original-03.png', '/assets/cases/checkin/original-04.png'], category: 'Sistema', title: 'Checkin', description: 'Plataforma para administrar aluguéis de temporada do contrato ao check-in, com contratos digitais, portal do hóspede, gestão de imóveis, assinaturas e relatórios.', browserType: 'SaaS', year: '2025', url: 'https://app.checkinlitoral.com.br/' },
-  { id: 'guardasol', image: '/assets/card-06.png', images: ['/assets/cases/guardasol/ui-01.png', '/assets/cases/guardasol/ui-02.png', '/assets/cases/guardasol/ui-03.png', '/assets/cases/guardasol/ui-04.png', '/assets/cases/guardasol/ui-05.png', '/assets/cases/guardasol/ui-06.png', '/assets/cases/guardasol/ui-07.png'], category: 'Sistema', title: 'Guardasol', description: 'Sistema para operações de praia que centraliza pedidos, cardápio, estoque, guarda-sóis e a conta do cliente em um único painel.', browserType: 'SaaS', year: '2025' },
+  { id: 'checkin', image: '/assets/cases/checkin/cover-checkin.webp', images: ['/assets/cases/checkin/cover-checkin.webp', '/assets/cases/checkin/original-01.png', '/assets/cases/checkin/original-02.png', '/assets/cases/checkin/original-03.png', '/assets/cases/checkin/original-04.png'], category: 'Sistema', title: 'Checkin', description: 'Plataforma para administrar aluguéis de temporada do contrato ao check-in, com contratos digitais, portal do hóspede, gestão de imóveis, assinaturas e relatórios.', browserType: 'SaaS', year: '2025', url: 'https://app.checkinlitoral.com.br/' },
+  { id: 'guardasol', image: '/assets/cases/guardasol/cover-guardasol.webp', images: ['/assets/cases/guardasol/cover-guardasol.webp', '/assets/cases/guardasol/ui-01.png', '/assets/cases/guardasol/ui-02.png', '/assets/cases/guardasol/ui-03.png', '/assets/cases/guardasol/ui-04.png', '/assets/cases/guardasol/ui-05.png', '/assets/cases/guardasol/ui-06.png', '/assets/cases/guardasol/ui-07.png'], category: 'Sistema', title: 'Guardasol', description: 'Sistema para operações de praia que centraliza pedidos, cardápio, estoque, guarda-sóis e a conta do cliente em um único painel.', browserType: 'SaaS', year: '2025' },
   { id: 'santa-casa', image: '/assets/card-07.jpg', images: ['/assets/cases/santa-casa/ui-01.png', '/assets/cases/santa-casa/ui-02.png', '/assets/cases/santa-casa/ui-03.png', '/assets/cases/santa-casa/ui-04.png', '/assets/cases/santa-casa/ui-05.png', '/assets/cases/santa-casa/ui-06.png', '/assets/cases/santa-casa/ui-07.png'], category: 'Sistema', title: 'Santa Casa — Processos Seletivos', description: 'Plataforma de processos seletivos na área da saúde, com consulta de vagas, cargos, termos, datas de inscrição e arquivo histórico para candidatos.', browserType: 'SaaS', year: '2026' },
   { id: 'criosfera', image: '/assets/cases/criosfera/website-cover.webp', images: ['/assets/cases/criosfera/website-cover.webp', '/assets/cases/criosfera/ui-01.png', '/assets/cases/criosfera/ui-02.png', '/assets/cases/criosfera/ui-03.png', '/assets/cases/criosfera/ui-04.png', '/assets/cases/criosfera/ui-05.png', '/assets/cases/criosfera/ui-06.png'], category: 'Website', title: 'Missão Criosfera 1', description: 'Website para o primeiro laboratório remoto e autônomo de pesquisas do Brasil no centro da Antártica, coordenado pela UERJ/LARAMG com apoio de instituições científicas nacionais.', browserType: 'Website', year: '2025', url: 'https://crio1missao25.com.br/' },
   { id: 'criosfera-identidade', image: '/assets/cases/criosfera-identidade/01-emblema-gelo.webp', images: ['/assets/cases/criosfera-identidade/01-emblema-gelo.webp', '/assets/cases/criosfera-identidade/02-caixa.webp', '/assets/cases/criosfera-identidade/03-caderno.webp', '/assets/cases/criosfera-identidade/04-garrafas.webp', '/assets/cases/criosfera-identidade/05-camiseta.webp', '/assets/cases/criosfera-identidade/07-uniforme.webp', '/assets/cases/criosfera-identidade/08-colete.webp', '/assets/cases/criosfera-identidade/09-bone.webp', '/assets/cases/criosfera-identidade/10-gorro.webp'], category: 'Identidade Visual', title: 'Missão Criosfera 1', description: 'Sistema visual para a missão científica Criosfera 1, o primeiro laboratório remoto e autônomo de pesquisas do Brasil no centro da Antártica. O emblema reúne referências à pesquisa e ao continente gelado, aplicado em peças e equipamentos da expedição 2025/26.', year: '2025/26', showCaseLink: false },
   { id: 'bfx-website', image: '/assets/cases/bfx-website/arrows-cover.webp', images: ['/assets/cases/bfx-website/landing-full.webp'], category: 'Website', title: 'BFX Empresarial', description: 'Website institucional para uma empresa de manutenção e gestão predial, com foco em prevenção, controle, desempenho e atendimento técnico.', browserType: 'Website', year: '2026', url: 'https://bfxempresarial.com.br/', coverPosition: 'top' },
-  { id: 'moda-latina', image: '/assets/cases/moda-latina/home-cover.webp', images: ['/assets/cases/moda-latina/logo-principal.webp', '/assets/cases/moda-latina/logo-personagem.webp', '/assets/cases/moda-latina/03.webp', '/assets/cases/moda-latina/09.webp', '/assets/cases/moda-latina/11.webp', '/assets/cases/moda-latina/13.webp', '/assets/cases/moda-latina/15.webp', '/assets/cases/moda-latina/16.webp', '/assets/cases/moda-latina/17.webp', '/assets/cases/moda-latina/18.webp', '/assets/cases/moda-latina/20.webp', '/assets/cases/moda-latina/22.webp'], category: 'Identidade Visual', title: 'Moda Latina', description: 'Identidade visual para uma marca de moda latino-americana, com lettering exclusivo, paleta vibrante, ilustrações autorais e aplicações que celebram diversidade, força e expressão cultural.', year: '2025', showCaseLink: false },
+  { id: 'moda-latina', image: '/assets/cases/moda-latina/home-cover.webp', images: ['/assets/cases/moda-latina/logo-principal.webp', '/assets/cases/moda-latina/logo-personagem.webp', '/assets/cases/moda-latina/09.webp', '/assets/cases/moda-latina/11.webp', '/assets/cases/moda-latina/13.webp', '/assets/cases/moda-latina/15.webp', '/assets/cases/moda-latina/16.webp', '/assets/cases/moda-latina/17.webp', '/assets/cases/moda-latina/18.webp', '/assets/cases/moda-latina/20.webp', '/assets/cases/moda-latina/22.webp'], category: 'Identidade Visual', title: 'Moda Latina', description: 'Identidade visual para uma marca de moda latino-americana, com lettering exclusivo, paleta vibrante, ilustrações autorais e aplicações que celebram diversidade, força e expressão cultural.', year: '2025', showCaseLink: false },
   { id: 'scuderia', image: '/assets/cases/scuderia/home-cover.webp', images: ['/assets/cases/scuderia/home-cover.webp', '/assets/cases/scuderia/08.webp', '/assets/cases/scuderia/12.webp', '/assets/cases/scuderia/13.webp', '/assets/cases/scuderia/15.webp', '/assets/cases/scuderia/20.webp', '/assets/cases/scuderia/21.webp', '/assets/cases/scuderia/23.webp', '/assets/cases/scuderia/24.webp'], category: 'Identidade Visual', title: 'Scuderia', description: 'Identidade para uma oficina de mecânica premium, com símbolo de escudo, assinaturas para fundos claros e escuros, paleta inspirada na bandeira italiana e aplicações em materiais e uniformes.', year: '2023', showCaseLink: false },
   { id: 'aline-perfumaria', image: '/assets/cases/aline-perfumaria/home-cover.webp', images: ['/assets/cases/aline-perfumaria/04.webp', '/assets/cases/aline-perfumaria/13.webp', '/assets/cases/aline-perfumaria/16.webp', '/assets/cases/aline-perfumaria/20.webp', '/assets/cases/aline-perfumaria/24.webp', '/assets/cases/aline-perfumaria/25.webp', '/assets/cases/aline-perfumaria/26.webp', '/assets/cases/aline-perfumaria/27.webp', '/assets/cases/aline-perfumaria/30.webp'], category: 'Identidade Visual', title: 'Aline Alta Perfumaria', description: 'Identidade visual para uma perfumaria de luxo, construída a partir de um símbolo autoral inspirado no leque de fragrâncias, tipografia expressiva e uma paleta de lilás, salmão e pêssego. O sistema ganha vida em embalagens, materiais impressos e uma direção de arte editorial para as redes sociais.', service: 'Branding', year: '2023', showCaseLink: false },
 ]
@@ -415,7 +416,7 @@ function CaseBrandGrid() {
           <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0" />
         </filter>
         <filter id="case-logo-white-capsule" colorInterpolationFilters="sRGB" x="-5%" y="-20%" width="110%" height="140%">
-          <feMorphology in="SourceAlpha" operator="erode" radius="2" result="capsuleInner" />
+          <feMorphology in="SourceAlpha" operator="erode" radius="1" result="capsuleInner" />
           <feComposite in="SourceAlpha" in2="capsuleInner" operator="out" result="capsuleOutline" />
           <feColorMatrix in="SourceGraphic" result="logoLetters" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .2126 .7152 .0722 0 0" />
           <feComponentTransfer in="logoLetters" result="letterMask"><feFuncA type="table" tableValues="0 0 0 0 0 .2 .65 1 1" /></feComponentTransfer>
@@ -431,14 +432,16 @@ function CaseBrandGrid() {
 
 function Home({ cards, settings }: { cards: Card[]; settings: Settings }) { return <main className="page"><Grid /><SiteHeader /><HomeDisplay /><ParallaxMarquee cards={cards} settings={settings} /><Footer /></main> }
 
-function CaseShareLink({ caseId }: { caseId: string }) {
+function CaseShareLink({ project }: { project: CaseStudy }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
-  const copyLink = async () => {
+  const shareCase = async () => {
     const url = new URL(sitePath('/cases'), window.location.origin)
-    url.hash = `case-${caseId}`
+    url.hash = `case-${project.id}`
     try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url.toString())
-      else {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url.toString())
+        setCopyState('copied')
+      } else {
         const input = document.createElement('textarea')
         input.value = url.toString()
         input.style.position = 'fixed'
@@ -448,14 +451,14 @@ function CaseShareLink({ caseId }: { caseId: string }) {
         const copied = document.execCommand('copy')
         input.remove()
         if (!copied) throw new Error('Clipboard indisponível')
+        setCopyState('copied')
       }
-      setCopyState('copied')
-    } catch {
-      setCopyState('error')
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setCopyState('error')
     }
     window.setTimeout(() => setCopyState('idle'), 2200)
   }
-  return <button className="case-link case-share-link" type="button" onClick={copyLink} aria-live="polite">{copyState === 'copied' ? 'Link copiado' : copyState === 'error' ? 'Falha ao copiar' : 'Copiar link'} <span aria-hidden="true">{copyState === 'copied' ? '✓' : '↗'}</span></button>
+  return <button className="case-link case-share-link" type="button" onClick={shareCase} aria-live="polite">{copyState === 'copied' ? 'Link copiado' : copyState === 'error' ? 'Falha ao compartilhar' : 'Compartilhar'} <Share2 className="case-share-icon" size={17} strokeWidth={1.8} aria-hidden="true" /></button>
 }
 
 function Cases() {
@@ -572,7 +575,7 @@ function Cases() {
           <p>{project.description}</p>
           <div className="case-actions">
             {project.prototype ? <a className="case-link" href={`#prototype-${project.id}`}>Explorar protótipo <span aria-hidden="true">↓</span></a> : project.showCaseLink === false || !project.url ? null : <a className="case-link" href={project.url} target="_blank" rel="noreferrer">Ver projeto <span aria-hidden="true">↗</span></a>}
-            <CaseShareLink caseId={project.id} />
+            <CaseShareLink project={project} />
           </div>
         </div>
       </article>)}
@@ -739,14 +742,17 @@ function CaseGallery({ project }: { project: CaseStudy }) {
   const zoomTriggerRef = useRef<HTMLButtonElement>(null)
   const closeLightboxRef = useRef<HTMLButtonElement>(null)
   const isDigital = ['Website', 'Landing Page', 'Produto digital', 'Sistema', 'App'].includes(project.category)
+  const mediaCount = project.images.length
   const shouldZoomPortraitOnArrival = project.images.length === 1 && !project.prototype && new URLSearchParams(window.location.search).get('zoom') === '1' && window.location.hash === `#case-${project.id}`
-  const next = () => { setIsPortraitImage(false); setActive(index => (index + 1) % project.images.length) }
-  const previous = () => { setIsPortraitImage(false); setActive(index => (index - 1 + project.images.length) % project.images.length) }
+  const next = () => { setIsPortraitImage(false); setActive(index => (index + 1) % mediaCount) }
+  const previous = () => { setIsPortraitImage(false); setActive(index => (index - 1 + mediaCount) % mediaCount) }
+  const nextImage = () => { setIsPortraitImage(false); setActive(index => (index + 1) % project.images.length) }
+  const previousImage = () => { setIsPortraitImage(false); setActive(index => (index - 1 + project.images.length) % project.images.length) }
   useEffect(() => {
     if (!isInView || isPaused || isLightboxOpen || project.images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = window.setInterval(next, 4000)
     return () => window.clearInterval(timer)
-  }, [isInView, isPaused, isLightboxOpen, project.images.length])
+  }, [active, isInView, isPaused, isLightboxOpen, mediaCount, project.images.length])
   useEffect(() => {
     const element = galleryRef.current
     if (!element || !('IntersectionObserver' in window)) {
@@ -764,8 +770,8 @@ function CaseGallery({ project }: { project: CaseStudy }) {
     closeLightboxRef.current?.focus()
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') setIsLightboxOpen(false)
-      if (event.key === 'ArrowRight' && project.images.length > 1) { event.preventDefault(); next() }
-      if (event.key === 'ArrowLeft' && project.images.length > 1) { event.preventDefault(); previous() }
+      if (event.key === 'ArrowRight' && project.images.length > 1) { event.preventDefault(); nextImage() }
+      if (event.key === 'ArrowLeft' && project.images.length > 1) { event.preventDefault(); previousImage() }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => {
@@ -780,7 +786,7 @@ function CaseGallery({ project }: { project: CaseStudy }) {
     const endX = event.changedTouches[0]?.clientX
     if (endX === undefined) return
     const distance = endX - touchStartX.current
-    if (Math.abs(distance) > 50) distance < 0 ? next() : previous()
+    if (Math.abs(distance) > 50) distance < 0 ? nextImage() : previousImage()
     touchStartX.current = null
   }
   return <div ref={galleryRef} className={`case-gallery ${project.prototype ? 'has-prototype' : ''}`} onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)} onFocusCapture={() => setIsPaused(true)} onBlurCapture={() => setIsPaused(false)}>
@@ -793,11 +799,12 @@ function CaseGallery({ project }: { project: CaseStudy }) {
       <div className={`case-device ${isDigital ? 'is-line-frame' : ''}`}>
         <div className="case-device-screen">
           {isDigital && <i className="case-device-camera" aria-hidden="true" />}
-          {isDigital && <div className="case-browser-bar" aria-hidden="true"><span className="case-browser-dots"><i /><i /><i /></span><span>haus.art.br / {project.id}</span><b>{project.browserType || project.service || 'Digital experience'}</b></div>}
+          {isDigital && <div className="case-browser-bar" aria-hidden="true"><span className="case-browser-dots"><i /><i /><i /></span><span>{`haus.art.br / ${project.id}`}</span><b>{project.browserType || project.service || 'Digital experience'}</b></div>}
           <div
             className={`case-gallery-stage ${isDigital ? 'is-digital' : ''} ${project.id === 'vivacemare' ? 'is-vivacemare' : ''}`}
             onClick={event => {
               if ((event.target as HTMLElement).closest('button')) return
+              if (active >= project.images.length) return
               setIsLightboxOpen(true)
             }}
             onContextMenu={(event) => event.preventDefault()}
@@ -815,30 +822,30 @@ function CaseGallery({ project }: { project: CaseStudy }) {
                 }
               }} />)}
             </div>
-            <button ref={zoomTriggerRef} className="case-gallery-expand" type="button" onClick={() => setIsLightboxOpen(true)} aria-label={`Ampliar imagem ${active + 1} de ${project.title}`} title="Ampliar imagem">
+            {active < project.images.length && <button ref={zoomTriggerRef} className="case-gallery-expand" type="button" onClick={() => setIsLightboxOpen(true)} aria-label={`Ampliar imagem ${active + 1} de ${project.title}`} title="Ampliar imagem">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" /><path d="m15.5 15.5 4.2 4.2" /></svg>
-            </button>
+            </button>}
             <div className="case-gallery-controls">
-              <button type="button" onClick={previous} aria-label={`Imagem anterior de ${project.title}`}>←</button>
-              <span><b>{String(active + 1).padStart(2, '0')}</b> / {String(project.images.length).padStart(2, '0')}</span>
-              <button type="button" onClick={next} aria-label={`Próxima imagem de ${project.title}`}>→</button>
+              <button type="button" onClick={previous} aria-label={`Conteúdo anterior de ${project.title}`}>←</button>
+              <span><b>{String(active + 1).padStart(2, '0')}</b> / {String(mediaCount).padStart(2, '0')}</span>
+              <button type="button" onClick={next} aria-label={`Próximo conteúdo de ${project.title}`}>→</button>
             </div>
           </div>
         </div>
         {isDigital && <div className="case-device-base" aria-hidden="true"><i /></div>}
       </div>
-      <div className="case-gallery-dots" aria-label={`Selecionar imagem de ${project.title}`}>
+      <div className="case-gallery-dots" aria-label={`Selecionar conteúdo de ${project.title}`}>
         {project.images.map((image, index) => <button type="button" className={index === active ? 'is-active' : ''} key={image} onClick={() => { setIsPortraitImage(false); setActive(index) }} aria-label={`Ver imagem ${index + 1}`} />)}
       </div>
     </div>}
     {isLightboxOpen && createPortal(<div className="case-lightbox" role="dialog" aria-modal="true" aria-label={`Galeria ampliada: ${project.title}`} onClick={() => setIsLightboxOpen(false)}>
       <button ref={closeLightboxRef} className="case-lightbox-close" type="button" onClick={() => setIsLightboxOpen(false)} aria-label="Fechar imagem ampliada">×</button>
-      {project.images.length > 1 && <button className="case-lightbox-arrow is-previous" type="button" onClick={event => { event.stopPropagation(); previous() }} aria-label={`Imagem anterior de ${project.title}`}>←</button>}
+      {project.images.length > 1 && <button className="case-lightbox-arrow is-previous" type="button" onClick={event => { event.stopPropagation(); previousImage() }} aria-label={`Imagem anterior de ${project.title}`}>←</button>}
       <div className={`case-lightbox-content ${isPortraitImage ? 'is-portrait' : ''}`} onClick={event => event.stopPropagation()} onTouchStart={handleLightboxTouchStart} onTouchEnd={handleLightboxTouchEnd}>
         <img src={assetPath(project.images[active])} alt={`${project.title} — imagem ${active + 1} de ${project.images.length}`} onLoad={event => setIsPortraitImage(event.currentTarget.naturalHeight > event.currentTarget.naturalWidth)} decoding="async" draggable={false} />
         <span className="case-lightbox-caption">{project.title}<b>{String(active + 1).padStart(2, '0')} / {String(project.images.length).padStart(2, '0')}</b></span>
       </div>
-      {project.images.length > 1 && <button className="case-lightbox-arrow is-next" type="button" onClick={event => { event.stopPropagation(); next() }} aria-label={`Próxima imagem de ${project.title}`}>→</button>}
+      {project.images.length > 1 && <button className="case-lightbox-arrow is-next" type="button" onClick={event => { event.stopPropagation(); nextImage() }} aria-label={`Próxima imagem de ${project.title}`}>→</button>}
     </div>, document.body)}
   </div>
 }
