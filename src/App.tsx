@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactElement, TouchEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Share2 } from 'lucide-react'
+import { ArrowUpRight, Share2 } from 'lucide-react'
 import { CrmRoute } from './crm/CrmApp'
 
 const sitePath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
@@ -125,11 +125,10 @@ function Logo() {
 }
 
 function Nav() {
+  const path = currentPath().replace(/\/$/, '') || '/'
+  const links = [['/', 'Home'], ['/sobre', 'Sobre'], ['/cases', 'Cases'], ['/contato', 'Contato']] as const
   return <nav className="nav" aria-label="Navegação principal">
-    <a href={sitePath('/')}><span>Home</span><span>Home</span><span>Home</span></a>
-    <a href={sitePath('/sobre')}><span>Sobre</span><span>Sobre</span><span>Sobre</span></a>
-    <a href={sitePath('/cases')}><span>Cases</span><span>Cases</span><span>Cases</span></a>
-    <a href={sitePath('/contato')}><span>Contato</span><span>Contato</span><span>Contato</span></a>
+    {links.map(([href, label]) => <a href={sitePath(href)} aria-current={path === href ? 'page' : undefined} key={href}><span aria-hidden="true">{label}</span><span>{label}</span><span aria-hidden="true">{label}</span></a>)}
   </nav>
 }
 
@@ -341,7 +340,7 @@ function ParallaxMarquee({ cards, settings }: { cards: Card[]; settings: Setting
           <img src={assetPath(card.image)} alt="" loading="lazy" decoding="async" style={{ objectPosition: card.imagePosition === 'top' ? 'center top' : 'center' }} draggable="false" />
           <span className="card-caption" aria-hidden="true">
             <strong>{card.title}</strong>
-            <span className="card-caption-link">Explorar case <span aria-hidden="true">↗</span></span>
+            <span className="card-caption-link">Explorar case <ArrowUpRight className="diagonal-arrow" size={15} strokeWidth={1.8} aria-hidden="true" /></span>
           </span>
         </a>
       })}
@@ -370,7 +369,7 @@ function FloatingActions() {
         <strong>Fale com a Haus</strong>
         <label htmlFor="whatsapp-message">Como podemos ajudar?</label>
         <textarea id="whatsapp-message" value={message} onChange={event => setMessage(event.target.value)} placeholder="Escreva sua pergunta..." rows={3} />
-        <button type="submit">Enviar pelo WhatsApp <span aria-hidden="true">↗</span></button>
+        <button type="submit">Enviar pelo WhatsApp <ArrowUpRight className="diagonal-arrow" size={16} strokeWidth={1.8} aria-hidden="true" /></button>
       </form>
       <button className="whatsapp-float" type="button" onClick={() => setIsOpen(open => !open)} aria-expanded={isOpen} aria-controls="whatsapp-message" aria-label={isOpen ? 'Fechar WhatsApp' : 'Falar com a Haus pelo WhatsApp'}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.1 1.6 5.8L.2 24l6.6-1.7a11.8 11.8 0 0 0 5.3 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.3-6.1-3.5-8.3ZM12.1 21.5c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-3.9 1 1-3.8-.2-.4a9.7 9.7 0 1 1 8.2 4.7Zm5.3-7.2c-.3-.2-1.8-.9-2-.9-.3-.1-.5-.2-.7.2-.2.3-.8.9-1 .9-.2.1-.4.1-.7 0-.3-.2-1.2-.4-2.2-1.3-.8-.7-1.3-1.5-1.5-1.8-.2-.3 0-.5.2-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.3 3.1c.2.2 2.2 3.4 5.4 4.8.8.3 1.4.5 1.9.7.8.2 1.5.2 2 .1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.1-1.4 0-.2-.2-.3-.5-.4Z" /></svg>
@@ -404,7 +403,53 @@ const caseBrandLogos = [
 ]
 
 function CaseBrandGrid() {
-  return <section className="case-brand-grid" aria-label="Marcas do portfólio">
+  const trackRef = useRef<HTMLDivElement>(null)
+  const offsetRef = useRef(0)
+  const dragRef = useRef<{ x: number; offset: number; pointerId: number } | null>(null)
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let previousTime = 0
+    const animate = (time: number) => {
+      if (!previousTime) previousTime = time
+      const delta = Math.min(40, time - previousTime)
+      previousTime = time
+      if (window.matchMedia('(max-width: 809px)').matches && !reducedMotion.matches && !dragRef.current) {
+        const loopWidth = track.scrollWidth / 2
+        if (loopWidth > 0) {
+          offsetRef.current = (offsetRef.current + delta * 0.022) % loopWidth
+          track.style.transform = `translate3d(${-offsetRef.current}px, 0, 0)`
+        }
+      }
+      frame = window.requestAnimationFrame(animate)
+    }
+    frame = window.requestAnimationFrame(animate)
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+
+  const startDrag = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    dragRef.current = { x: event.clientX, offset: offsetRef.current, pointerId: event.pointerId }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const moveDrag = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    const track = trackRef.current
+    if (!drag || !track || drag.pointerId !== event.pointerId || !window.matchMedia('(max-width: 809px)').matches) return
+    const loopWidth = track.scrollWidth / 2
+    if (loopWidth <= 0) return
+    offsetRef.current = ((drag.offset + drag.x - event.clientX) % loopWidth + loopWidth) % loopWidth
+    track.style.transform = `translate3d(${-offsetRef.current}px, 0, 0)`
+  }
+  const endDrag = (event: React.PointerEvent<HTMLElement>) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return
+    dragRef.current = null
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+  }
+
+  return <section className="case-brand-grid" aria-label="Marcas do portfólio" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
     <svg className="case-brand-filters" aria-hidden="true" focusable="false">
       <defs>
         <filter id="case-logo-white-dark" colorInterpolationFilters="sRGB">
@@ -425,7 +470,9 @@ function CaseBrandGrid() {
         </filter>
       </defs>
     </svg>
-    {caseBrandLogos.map((logo, index) => <img key={logo.file} style={{ animationDelay: `${index * 45}ms`, filter: logo.treatment ? `url(#case-logo-white-${logo.treatment})` : undefined }} src={sitePath(`/assets/client-logos/${logo.file}`)} alt={`Logo ${logo.name}`} loading="lazy" decoding="async" />)}
+    <div ref={trackRef} className="case-brand-track">
+      {[...caseBrandLogos, ...caseBrandLogos].map((logo, index) => <img key={`${logo.file}-${index}`} style={{ animationDelay: `${index % caseBrandLogos.length * 45}ms`, filter: logo.treatment ? `url(#case-logo-white-${logo.treatment})` : undefined }} src={sitePath(`/assets/client-logos/${logo.file}`)} alt={`Logo ${logo.name}`} aria-hidden={index >= caseBrandLogos.length || undefined} loading="lazy" decoding="async" draggable="false" />)}
+    </div>
   </section>
 }
 
@@ -549,7 +596,7 @@ function Cases() {
         </div>
         {searchTerm.trim() && isSearchOpen && <div className="cases-search-dropdown" id="cases-search-suggestions" role={suggestions.length ? 'listbox' : 'status'} aria-label="Sugestões de projetos">
           {suggestions.length ? suggestions.map((project, index) => <button type="button" role="option" aria-selected={activeSuggestionIndex === index} className={activeSuggestionIndex === index ? 'is-active' : ''} id={`case-suggestion-${project.id}`} key={project.id} onMouseDown={event => event.preventDefault()} onMouseEnter={() => setActiveSuggestionIndex(index)} onClick={() => selectSuggestion(project)}>
-            <span><strong>{project.title}</strong><small>{project.category}{project.year ? ` · ${project.year}` : ''}</small></span><span className="cases-search-option-arrow" aria-hidden="true">↗</span>
+            <span><strong>{project.title}</strong><small>{project.category}{project.year ? ` · ${project.year}` : ''}</small></span><ArrowUpRight className="cases-search-option-arrow diagonal-arrow" size={16} strokeWidth={1.8} aria-hidden="true" />
           </button>) : <p>Nenhum projeto encontrado</p>}
         </div>}
       </div>
@@ -573,7 +620,7 @@ function Cases() {
           {(project.service || project.year || project.status) && <div className="case-meta">{project.service && <span>{project.service}</span>}{project.year && <span>{project.year}</span>}{project.status && <span>{project.status}</span>}</div>}
           <p>{project.description}</p>
           <div className="case-actions">
-            {project.prototype ? <a className="case-link" href={`#prototype-${project.id}`}>Explorar protótipo <span aria-hidden="true">↓</span></a> : project.showCaseLink === false || !project.url ? null : <a className="case-link" href={project.url} target="_blank" rel="noreferrer">Ver projeto <span aria-hidden="true">↗</span></a>}
+            {project.prototype ? <a className="case-link" href={`#prototype-${project.id}`}>Explorar protótipo <span aria-hidden="true">↓</span></a> : project.showCaseLink === false || !project.url ? null : <a className="case-link" href={project.url} target="_blank" rel="noreferrer">Ver projeto <span aria-hidden="true"><ArrowUpRight className="diagonal-arrow" size={18} strokeWidth={1.8} /></span></a>}
             <CaseShareLink project={project} />
           </div>
         </div>
@@ -655,7 +702,7 @@ function Contact() {
         <p className="eyebrow">Haus / Contato</p>
         <h1><span className="display-line">Vamos criar</span><br /><span className="display-line display-line-muted">algo juntos?</span></h1>
         <p>Conte um pouco sobre o seu próximo projeto. A gente responde em até dois dias úteis.</p>
-        <a className="contact-email" href="mailto:contato@haus.art.br">contato@haus.art.br <span aria-hidden="true">↗</span></a>
+        <a className="contact-email" href="mailto:contato@haus.art.br">contato@haus.art.br <span aria-hidden="true"><ArrowUpRight className="diagonal-arrow" size={21} strokeWidth={1.8} /></span></a>
       </div>
       <form className="contact-form" onSubmit={submit}>
         <label className="contact-honeypot" aria-hidden="true">Website<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
@@ -663,7 +710,7 @@ function Contact() {
         <label>E-mail<input name="email" type="email" placeholder="voce@empresa.com" required /></label>
         <label>Fale sobre seu projeto<textarea name="mensagem" placeholder="Como podemos ajudar?" rows={5} minLength={12} required /></label>
         <div ref={turnstileContainer} className="contact-turnstile" aria-label="Verificação antispam" />
-        <button type="submit" disabled={status === 'sending'}>{status === 'success' ? 'Mensagem enviada ✓' : status === 'sending' ? 'Enviando…' : status === 'error' ? 'Tentar novamente ↗' : 'Enviar mensagem ↗'}</button>
+        <button type="submit" disabled={status === 'sending'}>{status === 'success' ? 'Mensagem enviada ✓' : status === 'sending' ? 'Enviando…' : <>{status === 'error' ? 'Tentar novamente' : 'Enviar mensagem'} <ArrowUpRight className="diagonal-arrow" size={17} strokeWidth={1.8} aria-hidden="true" /></>}</button>
         {status === 'error' && <p className="contact-form-status" role="alert">Não foi possível enviar agora. Tente novamente.</p>}
         {status === 'success' && <p className="contact-form-status" role="status">Recebemos sua mensagem e entraremos em contato.</p>}
       </form>
@@ -907,14 +954,14 @@ function About() {
       <div><p>Trabalhamos perto de pessoas e negócios que acreditam que uma boa ideia merece ganhar uma forma à altura.</p><p>Combinamos pensamento estratégico, cultura visual e tecnologia para criar marcas que se movem com o mundo.</p></div>
     </section>
     <section className="about-services" aria-label="Serviços">
-      {services.map((service, index) => <div className="about-service" key={service}><span>0{index + 1}</span><h2>{service}</h2><b aria-hidden="true">↗</b></div>)}
+      {services.map((service, index) => <div className="about-service" key={service}><span>0{index + 1}</span><h2>{service}</h2><ArrowUpRight className="about-service-arrow diagonal-arrow" size={24} strokeWidth={1.8} aria-hidden="true" /></div>)}
     </section>
     <TechnologySection />
     <section className="about-process">
       <div><p className="eyebrow">Como trabalhamos</p><h2><span className="display-line">Clareza antes</span><br /><span className="display-line display-line-muted">de tudo.</span></h2></div>
       <div className="process-list">{steps.map(([number, title, text]) => <article key={number}><span>{number}</span><div><h3>{title}</h3><p>{text}</p></div></article>)}</div>
     </section>
-    <section className="about-cta"><p className="eyebrow">Tem um projeto?</p><h2><span className="display-line">Vamos conversar</span><br /><span className="display-line display-line-muted">sobre ele.</span></h2><a className="case-link" href={sitePath('/contato')}>Entrar em contato <span aria-hidden="true">↗</span></a></section>
+    <section className="about-cta"><p className="eyebrow">Tem um projeto?</p><h2><span className="display-line">Vamos conversar</span><br /><span className="display-line display-line-muted">sobre ele.</span></h2><a className="case-link" href={sitePath('/contato')}>Entrar em contato <span aria-hidden="true"><ArrowUpRight className="diagonal-arrow" size={18} strokeWidth={1.8} /></span></a></section>
     <Footer />
   </main>
 }
