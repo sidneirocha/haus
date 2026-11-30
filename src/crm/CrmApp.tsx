@@ -3104,7 +3104,7 @@ function NewQuote({
         <span>2 Serviços</span>
         <span>3 Publicar</span>
       </div>
-      <form className="crm-form" onSubmit={create}>
+      <form className="crm-form crm-new-quote-form" onSubmit={create}>
         <Field label="Cliente">
           <select
             value={clientId}

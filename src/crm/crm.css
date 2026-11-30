@@ -332,6 +332,10 @@
 .crm-service-card:hover { transform: translateY(-3px); border-color: #9dcdb0; box-shadow: 0 12px 25px rgba(16, 59, 43, .1); }
 .crm-check-list label { cursor: pointer; transition: background-color .16s ease; }
 .crm-check-list label:hover { background: #f4fbf6; }
+.crm-new-quote-form .crm-check-list label { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.crm-new-quote-form .crm-check-list label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--crm-green); }
+.crm-new-quote-form .crm-check-list label span { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.crm-new-quote-form .crm-check-list label strong { min-width: max-content; white-space: nowrap; font-size: 12px; color: var(--crm-ink); }
 .crm-field input[readonly] { background: #f4f8f5; color: #236143; font-weight: 700; cursor: default; }
 .crm-form-note { animation: crm-note-in .2s ease-out; }
 @keyframes crm-note-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
