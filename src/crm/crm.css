@@ -296,6 +296,8 @@
 .crm-kanban-value { margin-top: 8px; font-weight: 700; font-size: 12px; color: var(--crm-ink); }
 .crm-settings-input { width: 100%; box-sizing: border-box; margin-top: 4px; border: 1px solid #cfdbd5; border-radius: 6px; min-height: 38px; padding: 8px 10px; font: inherit; color: var(--crm-ink); background: #fff; }
 .crm-modal .crm-form-actions, .crm-drawer .crm-form-actions { position: sticky; bottom: -21px; z-index: 4; margin: 6px -21px -21px; padding: 13px 21px 21px; border-top: 1px solid var(--crm-line); background: linear-gradient(to bottom, rgba(255,255,255,.88), #fff 28%); box-shadow: 0 -8px 18px rgba(16, 59, 43, .05); }
+.crm-modal > .crm-form > .crm-form-actions + .crm-form-note,
+.crm-modal > .crm-form + .crm-form-note { margin: 12px 0 0; padding-bottom: 64px; }
 .crm-quote-actions { display: grid; gap: 9px; }
 .crm-quote-action-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 .crm-form-actions-spacer { flex: 1; }
