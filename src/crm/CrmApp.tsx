@@ -780,6 +780,9 @@ function Clients({
   });
   const [busy, setBusy] = useState(false);
   const { notify } = useToast();
+  const clientSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clientPendingSaveRef = useRef<{ id: string; form: typeof form } | null>(null);
+  const clientSavingRef = useRef(false);
   const clients = data.clients
     .map((item) => ({
       ...item,
@@ -806,11 +809,14 @@ function Clients({
         notes: selected.notes,
       });
   }, [selected]);
-  const save = async () => {
-    if (!selected || busy) return;
+  const flushClientSave = async () => {
+    if (clientSavingRef.current || !clientPendingSaveRef.current) return;
+    clientSavingRef.current = true;
     setBusy(true);
+    const pending = clientPendingSaveRef.current;
+    clientPendingSaveRef.current = null;
     try {
-      await crmRepository.updateClient(selected.id, form);
+      await crmRepository.updateClient(pending.id, pending.form);
       reload();
       notify("Cliente salvo automaticamente.");
     } catch (cause) {
@@ -821,8 +827,19 @@ function Clients({
         "error",
       );
     } finally {
+      clientSavingRef.current = false;
       setBusy(false);
+      if (clientPendingSaveRef.current) void flushClientSave();
     }
+  };
+  const save = () => {
+    if (!selected) return;
+    clientPendingSaveRef.current = { id: selected.id, form };
+    if (clientSaveTimerRef.current) clearTimeout(clientSaveTimerRef.current);
+    clientSaveTimerRef.current = setTimeout(() => {
+      clientSaveTimerRef.current = null;
+      void flushClientSave();
+    }, 500);
   };
   return (
     <>

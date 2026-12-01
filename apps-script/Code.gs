@@ -229,9 +229,22 @@ function sheet_(name) {
   }
   return sheet;
 }
+function rowItem_(name, headers, row) {
+  var item = {};
+  headers.forEach(function(header, index) {
+    item[header] = row[index];
+    if (name === 'Projetos' && header === 'solutions' && typeof item[header] === 'string') {
+      try { item[header] = item[header] ? JSON.parse(item[header]) : []; } catch (error) { item[header] = []; }
+    }
+    if (name === 'Lancamentos_Financeiros' && header === 'recurrenceStatuses' && typeof item[header] === 'string') {
+      try { item[header] = item[header] ? JSON.parse(item[header]) : {}; } catch (error) { item[header] = {}; }
+    }
+  });
+  return item;
+}
 function rows_(name) {
   const sheet = sheet_(name); const values = sheet.getDataRange().getValues(); if (values.length < 2) return [];
-  const headers = values.shift(); return values.filter(function(row) { return row.some(Boolean); }).map(function(row) { const item = {}; headers.forEach(function(header, index) { item[header] = row[index]; if (name === 'Projetos' && header === 'solutions' && typeof item[header] === 'string') { try { item[header] = item[header] ? JSON.parse(item[header]) : []; } catch (error) { item[header] = []; } } if (name === 'Lancamentos_Financeiros' && header === 'recurrenceStatuses' && typeof item[header] === 'string') { try { item[header] = item[header] ? JSON.parse(item[header]) : {}; } catch (error) { item[header] = {}; } } }); return item; });
+  const headers = values.shift(); return values.filter(function(row) { return row.some(Boolean); }).map(function(row) { return rowItem_(name, headers, row); });
 }
 function append_(name, item) {
   const sheet = sheet_(name);
@@ -519,11 +532,49 @@ function createActivity_(body) {
 }
 function createContact_(body) { if (!body.nome || !body.email || !body.mensagem || !body.turnstileToken) throw new Error('Nome, e-mail, mensagem e verificação antispam são obrigatórios.'); var verification = verifyTurnstile_(body.turnstileToken); if (!verification.success) throw new Error('Verificação antispam inválida.'); var sheet = spreadsheet_().getSheetByName('Form_Responses') || spreadsheet_().insertSheet('Form_Responses'); if (sheet.getLastRow() === 0) sheet.getRange(1, 1, 1, SHEETS.Form_Responses.length).setValues([SHEETS.Form_Responses]); var item = { timestamp: now_(), nome: String(body.nome).trim(), email: String(body.email).trim(), mensagem: String(body.mensagem).trim(), requestId: body.requestId || '', turnstileHostname: verification.hostname || '' }; sheet.appendRow(SHEETS.Form_Responses.map(function(header) { return item[header] || ''; })); return { received: true }; }
 function verifyTurnstile_(token) { var secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET'); if (!secret) throw new Error('Configure TURNSTILE_SECRET nas propriedades do script.'); var response = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ secret: secret, response: token }), muteHttpExceptions: true }); return JSON.parse(response.getContentText() || '{}'); }
- function updateRow_(name, body) { if (!body.id) throw new Error('Registro inválido.'); var sheet = sheet_(name); var values = sheet.getDataRange().getValues(); var headers = values[0]; var rowIndex = values.findIndex(function(row) { return row[headers.indexOf('id')] === body.id; }); if (rowIndex < 1) throw new Error('Registro não encontrado.'); var updated = Object.assign({}, body, { updatedAt: now_() }); delete updated.action; delete updated.adminKey; delete updated.sessionToken; delete updated.id; Object.keys(updated).forEach(function(key) { var col = headers.indexOf(key); if (col >= 0) sheet.getRange(rowIndex + 1, col + 1).setValue(updated[key]); }); return rows_(name).filter(function(item) { return item.id === body.id; })[0]; }
+function updateRow_(name, body) {
+  if (!body.id) throw new Error('Registro inválido.');
+  var sheet = sheet_(name);
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0];
+  var idColumn = headers.indexOf('id');
+  var rowIndex = values.findIndex(function(row) { return row[idColumn] === body.id; });
+  if (rowIndex < 1) throw new Error('Registro não encontrado.');
+  var updated = Object.assign({}, body, { updatedAt: now_() });
+  delete updated.action; delete updated.adminKey; delete updated.sessionToken; delete updated.id;
+  var row = values[rowIndex].slice();
+  headers.forEach(function(header, index) {
+    if (!Object.prototype.hasOwnProperty.call(updated, header)) return;
+    var value = updated[header];
+    if (value !== null && typeof value === 'object') value = JSON.stringify(value);
+    row[index] = value === undefined ? '' : value;
+  });
+  sheet.getRange(rowIndex + 1, 1, 1, headers.length).setValues([row]);
+  return rowItem_(name, headers, row);
+}
 function deleteRow_(name, body) { if (!body.id) throw new Error('Registro inválido.'); var sheet = sheet_(name); var values = sheet.getDataRange().getValues(); var headers = values[0]; var idColumn = headers.indexOf('id'); var rowIndex = values.findIndex(function(row) { return row[idColumn] === body.id; }); if (rowIndex < 1) throw new Error('Registro não encontrado.'); sheet.deleteRow(rowIndex + 1); return { id: body.id }; }
 function deleteClient_(body) { if (!body.id) throw new Error('Registro inválido.'); if (rows_('Projetos').some(function(item) { return item.clientId === body.id; }) || rows_('Orcamentos').some(function(item) { return item.clientId === body.id; })) throw new Error('Este cliente possui projetos ou orçamentos vinculados.'); return deleteRow_('Clientes', body); }
 function deleteService_(body) { if (!body.id) throw new Error('Registro inválido.'); if (rows_('Projetos').some(function(project) { return (project.solutions || []).some(function(solution) { return (solution.serviceId || solution.id) === body.id; }); }) || rows_('Itens_Orcamento').some(function(item) { return item.serviceId === body.id; })) throw new Error('Este serviço está vinculado a um projeto ou orçamento. Desative-o em vez de excluí-lo.'); return deleteRow_('Servicos', body); }
 function deleteQuote_(body) { var result = deleteRow_('Orcamentos', body); var sheet = sheet_('Itens_Orcamento'); var values = sheet.getDataRange().getValues(); var headers = values[0]; var quoteColumn = headers.indexOf('quoteId'); for (var i = values.length - 1; i >= 1; i--) { if (values[i][quoteColumn] === body.id) sheet.deleteRow(i + 1); } var installmentSheet = sheet_('Parcelas'); var installmentValues = installmentSheet.getDataRange().getValues(); var installmentHeaders = installmentValues[0]; var installmentQuoteColumn = installmentHeaders.indexOf('quoteId'); for (var j = installmentValues.length - 1; j >= 1; j--) { if (installmentValues[j][installmentQuoteColumn] === body.id) installmentSheet.deleteRow(j + 1); } return result; }
-function updateQuote_(body) { if (!body.id || !body.items || !body.items.length) throw new Error('Orçamento e itens são obrigatórios.'); var quote = updateRow_('Orcamentos', body); var itemSheet = sheet_('Itens_Orcamento'); var values = itemSheet.getDataRange().getValues(); var headers = values[0]; for (var i = values.length - 1; i >= 1; i--) { if (values[i][headers.indexOf('quoteId')] === body.id) itemSheet.deleteRow(i + 1); } body.items.forEach(function(item) { append_('Itens_Orcamento', { id: id_('item'), quoteId: body.id, serviceId: item.serviceId || '', name: item.name || '', quantity: item.quantity || 1, price: item.price || 0, billing: item.billing || 'Uma vez' }); }); return publicQuoteDraft_(quote.id); }
+function updateQuote_(body) {
+  if (!body.id || !body.items || !body.items.length) throw new Error('Orçamento e itens são obrigatórios.');
+  var quote = updateRow_('Orcamentos', body);
+  var itemSheet = sheet_('Itens_Orcamento');
+  var values = itemSheet.getDataRange().getValues();
+  var headers = values[0];
+  var quoteColumn = headers.indexOf('quoteId');
+  var keptRows = values.slice(1).filter(function(row) { return row[quoteColumn] !== body.id; });
+  var newRows = body.items.map(function(item) {
+    var record = { id: id_('item'), quoteId: body.id, serviceId: item.serviceId || '', name: item.name || '', quantity: item.quantity || 1, price: item.price || 0, billing: item.billing || 'Uma vez' };
+    return headers.map(function(header) { return record[header] === undefined ? '' : record[header]; });
+  });
+  var allRows = keptRows.concat(newRows);
+  var requiredRows = allRows.length + 1;
+  if (itemSheet.getMaxRows() < requiredRows) itemSheet.insertRowsAfter(itemSheet.getMaxRows(), requiredRows - itemSheet.getMaxRows());
+  if (allRows.length) itemSheet.getRange(2, 1, allRows.length, headers.length).setValues(allRows);
+  var extraRows = itemSheet.getLastRow() - requiredRows;
+  if (extraRows > 0) itemSheet.deleteRows(requiredRows + 1, extraRows);
+  return publicQuoteDraft_(quote.id);
+}
 function publishQuote_(body) { if (!body.id) throw new Error('Orçamento inválido.'); var sheet = sheet_('Orcamentos'); var values = sheet.getDataRange().getValues(); var headers = values[0]; var rowIndex = values.findIndex(function(row) { return row[headers.indexOf('id')] === body.id; }); if (rowIndex < 1) throw new Error('Orçamento não encontrado.'); var expiresAt = dateOnlyValue_(values[rowIndex][headers.indexOf('expiresAt')]); if (!expiresAt || expiresAt <= new Date()) throw new Error('Defina uma validade futura antes de publicar.'); sheet.getRange(rowIndex + 1, headers.indexOf('status') + 1).setValue('Publicado'); sheet.getRange(rowIndex + 1, headers.indexOf('updatedAt') + 1).setValue(now_()); return publicQuoteDraft_(body.id); }
 function reactivateQuote_(body) { if (!body.id || !body.expiresAt) throw new Error('Orçamento e nova validade são obrigatórios.'); var expiresAt = dateOnlyValue_(body.expiresAt); if (!expiresAt || expiresAt <= new Date()) throw new Error('A nova validade precisa ser futura.'); var sheet = sheet_('Orcamentos'); var values = sheet.getDataRange().getValues(); var headers = values[0]; var rowIndex = values.findIndex(function(row) { return row[headers.indexOf('id')] === body.id; }); if (rowIndex < 1) throw new Error('Orçamento não encontrado.'); sheet.getRange(rowIndex + 1, headers.indexOf('status') + 1).setValue('Publicado'); sheet.getRange(rowIndex + 1, headers.indexOf('expiresAt') + 1).setValue(String(body.expiresAt)); sheet.getRange(rowIndex + 1, headers.indexOf('updatedAt') + 1).setValue(now_()); return publicQuoteDraft_(body.id); }

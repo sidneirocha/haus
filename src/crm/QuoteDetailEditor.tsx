@@ -60,6 +60,7 @@ export function QuoteDetailEditor({ quote, data, reload, onClose, onReactivate }
   const itemsRef = useRef(items)
   const savingRef = useRef(false)
   const queuedRef = useRef(false)
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const expired = quote.status === 'Expirado' || (quote.status === 'Publicado' && dateInputValue(quote.expiresAt) && new Date(`${dateInputValue(quote.expiresAt)}T23:59:59`).getTime() < Date.now())
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const linkedProject = data.projects.find(project => project.quoteId === quote.id)
@@ -77,7 +78,7 @@ export function QuoteDetailEditor({ quote, data, reload, onClose, onReactivate }
     setInstallments(quote.installments ?? [])
   }, [quote.id, quote.items, quote.installments, quote.expiresAt, quote.notes, quote.pixKey, quote.paymentUrl])
 
-  const persist = async () => {
+  const flushPersist = async () => {
     queuedRef.current = true
     if (savingRef.current) return
     savingRef.current = true
@@ -98,11 +99,20 @@ export function QuoteDetailEditor({ quote, data, reload, onClose, onReactivate }
     }
   }
 
+  const persist = () => {
+    queuedRef.current = true
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null
+      void flushPersist()
+    }, 500)
+  }
+
   const updateForm = (key: keyof typeof form, value: string, saveNow = false) => {
     const next = { ...formRef.current, [key]: value }
     formRef.current = next
     setForm(next)
-    if (saveNow) void persist()
+    if (saveNow) persist()
   }
   const formatNotes = (marker: '**' | '*' | '++' | '_') => {
     const textarea = notesRef.current
@@ -113,14 +123,14 @@ export function QuoteDetailEditor({ quote, data, reload, onClose, onReactivate }
     const content = selected || 'texto'
     const nextNotes = `${formRef.current.notes.slice(0, start)}${marker}${content}${marker}${formRef.current.notes.slice(end)}`
     updateForm('notes', nextNotes)
-    void persist()
+    persist()
     requestAnimationFrame(() => {
       textarea.focus()
       const selectionStart = start + marker.length
       textarea.setSelectionRange(selectionStart, selectionStart + content.length)
     })
   }
-  const saveItems = (next: Quote['items']) => { itemsRef.current = next; setItems(next); void persist() }
+  const saveItems = (next: Quote['items']) => { itemsRef.current = next; setItems(next); persist() }
   const add = (serviceId: string) => {
     const service = data.services.find(item => item.id === serviceId)
     if (!service || itemsRef.current.some(item => item.serviceId === service.id)) return

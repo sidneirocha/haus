@@ -38,6 +38,7 @@ export function EditProject({ project, clients, services = [], stages = ['Briefi
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const savingRef = useRef(false)
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingSaveRef = useRef<{ form: ProjectForm; selected: string[] } | null>(null)
   const { notify } = useToast()
   const confirm = useConfirm()
@@ -55,9 +56,9 @@ export function EditProject({ project, clients, services = [], stages = ['Briefi
         pendingSaveRef.current = null
         const solutions = availableServices.filter(service => pending.selected.includes(service.id)).map(service => ({ id: `${project.id}-${service.id}`, serviceId: service.id, name: service.name, billing: service.billing, value: service.price }))
         await crmRepository.updateProject(project.id, { ...pending.form, value: pending.selected.length ? solutions.reduce((sum, solution) => sum + solution.value, 0) : Number(pending.form.value), solutions })
-        reload()
-        notify('Alteração salva automaticamente.')
       }
+      reload()
+      notify('Alteração salva automaticamente.')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível salvar a alteração.')
       notify('Não foi possível salvar a alteração.', 'error')
@@ -70,7 +71,20 @@ export function EditProject({ project, clients, services = [], stages = ['Briefi
 
   const saveDraft = (nextForm = form, nextSelected = selected) => {
     pendingSaveRef.current = { form: nextForm, selected: nextSelected }
-    void flushSave()
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null
+      void flushSave()
+    }, 500)
+  }
+
+  const closeAfterSaving = () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+      saveTimerRef.current = null
+    }
+    if (pendingSaveRef.current) void flushSave()
+    close()
   }
 
   const updateField = <K extends keyof ProjectForm>(field: K, value: ProjectForm[K], saveImmediately = false) => {
@@ -105,7 +119,7 @@ export function EditProject({ project, clients, services = [], stages = ['Briefi
       <label className="crm-field"><span>Notas</span><textarea value={form.notes} onChange={e => updateField('notes', e.target.value)} onBlur={() => saveDraft()} /></label>
       {data && <ProjectWorkflow project={project} data={data} reload={reload} />}
       {error && <p className="crm-form-error" role="alert">{error}</p>}
-      <div className="crm-form-actions"><button className="crm-button danger" type="button" onClick={remove} disabled={busy}>Excluir</button><span className="crm-form-actions-spacer" /><button className="crm-button secondary" type="button" onClick={close}>Fechar</button></div>
+      <div className="crm-form-actions"><button className="crm-button danger" type="button" onClick={remove} disabled={busy}>Excluir</button><span className="crm-form-actions-spacer" /><button className="crm-button secondary" type="button" onClick={closeAfterSaving}>Fechar</button></div>
     </form>
   </>
   return drawer ? <div className="crm-drawer-backdrop" onClick={close}><aside className="crm-drawer crm-project-edit-drawer" onClick={event => event.stopPropagation()}>{content}</aside></div> : <div className="crm-modal-backdrop" onClick={close}><div className="crm-modal" onClick={event => event.stopPropagation()}>{content}</div></div>
