@@ -41,9 +41,6 @@ const defaultCards: Card[] = [
   { id: '17', image: '/assets/cases/behance/chocolateria-natal/01.png', title: 'Chocolateria Brasileira', depth: -45, offset: 60, active: true },
   { id: '24', image: '/assets/cases/behance/foco/home-hero.jpg', title: 'Foco', depth: 10, offset: -90, active: true, imagePosition: 'top' },
   { id: '25', image: '/assets/cases/behance/pascoa-chocolateria/01.png', title: 'Chocolateria Brasileira', depth: 40, offset: 5, active: true },
-  { id: '26', image: '/assets/cases/moda-latina/home-cover.webp', title: 'Moda Latina', depth: -25, offset: -35, active: true },
-  { id: '27', image: '/assets/cases/scuderia/home-cover.webp', title: 'Scuderia', depth: 35, offset: 55, active: true },
-  { id: '28', image: '/assets/cases/aline-perfumaria/24.webp', title: 'Aline Alta Perfumaria', depth: -15, offset: -45, active: true },
   { id: '29', image: '/assets/cases/criosfera-identidade/01-emblema-gelo.webp', title: 'Missão Criosfera 1', depth: 20, offset: 30, active: true },
 ]
 
@@ -73,9 +70,6 @@ const caseStudies: CaseStudy[] = [
   { id: 'criosfera', image: '/assets/cases/criosfera/website-cover.webp', images: ['/assets/cases/criosfera/website-cover.webp', '/assets/cases/criosfera/ui-01.png', '/assets/cases/criosfera/ui-02.png', '/assets/cases/criosfera/ui-03.png', '/assets/cases/criosfera/ui-04.png', '/assets/cases/criosfera/ui-05.png', '/assets/cases/criosfera/ui-06.png'], category: 'Website', title: 'Missão Criosfera 1', description: 'Website para o primeiro laboratório remoto e autônomo de pesquisas do Brasil no centro da Antártica, coordenado pela UERJ/LARAMG com apoio de instituições científicas nacionais.', browserType: 'Website', year: '2025', url: 'https://crio1missao25.com.br/' },
   { id: 'criosfera-identidade', image: '/assets/cases/criosfera-identidade/01-emblema-gelo.webp', images: ['/assets/cases/criosfera-identidade/01-emblema-gelo.webp', '/assets/cases/criosfera-identidade/02-caixa.webp', '/assets/cases/criosfera-identidade/03-caderno.webp', '/assets/cases/criosfera-identidade/04-garrafas.webp', '/assets/cases/criosfera-identidade/05-camiseta.webp', '/assets/cases/criosfera-identidade/07-uniforme.webp', '/assets/cases/criosfera-identidade/08-colete.webp', '/assets/cases/criosfera-identidade/09-bone.webp', '/assets/cases/criosfera-identidade/10-gorro.webp'], category: 'Direção de Arte', title: 'Missão Criosfera 1', description: 'Sistema visual para a missão científica Criosfera 1, o primeiro laboratório remoto e autônomo de pesquisas do Brasil no centro da Antártica. O emblema reúne referências à pesquisa e ao continente gelado, aplicado em peças e equipamentos da expedição 2025/26.', year: '2025/26', showCaseLink: false },
   { id: 'bfx-website', image: '/assets/cases/bfx-website/arrows-cover.webp', images: ['/assets/cases/bfx-website/landing-full.webp'], category: 'Website', title: 'BFX Empresarial', description: 'Website institucional para uma empresa de manutenção e gestão predial, com foco em prevenção, controle, desempenho e atendimento técnico.', browserType: 'Website', year: '2026', url: 'https://bfxempresarial.com.br/', coverPosition: 'top' },
-  { id: 'moda-latina', image: '/assets/cases/moda-latina/home-cover.webp', images: ['/assets/cases/moda-latina/logo-principal.webp', '/assets/cases/moda-latina/logo-personagem.webp', '/assets/cases/moda-latina/09.webp', '/assets/cases/moda-latina/11.webp', '/assets/cases/moda-latina/13.webp', '/assets/cases/moda-latina/15.webp', '/assets/cases/moda-latina/16.webp', '/assets/cases/moda-latina/17.webp', '/assets/cases/moda-latina/18.webp', '/assets/cases/moda-latina/20.webp', '/assets/cases/moda-latina/22.webp'], category: 'Direção de Arte', title: 'Moda Latina', description: 'Identidade visual para uma marca de moda latino-americana, com lettering exclusivo, paleta vibrante, ilustrações autorais e aplicações que celebram diversidade, força e expressão cultural.', year: '2025', showCaseLink: false },
-  { id: 'scuderia', image: '/assets/cases/scuderia/home-cover.webp', images: ['/assets/cases/scuderia/home-cover.webp', '/assets/cases/scuderia/08.webp', '/assets/cases/scuderia/12.webp', '/assets/cases/scuderia/13.webp', '/assets/cases/scuderia/15.webp', '/assets/cases/scuderia/20.webp', '/assets/cases/scuderia/21.webp', '/assets/cases/scuderia/23.webp', '/assets/cases/scuderia/24.webp'], category: 'Direção de Arte', title: 'Scuderia', description: 'Identidade para uma oficina de mecânica premium, com símbolo de escudo, assinaturas para fundos claros e escuros, paleta inspirada na bandeira italiana e aplicações em materiais e uniformes.', year: '2023', showCaseLink: false },
-  { id: 'aline-perfumaria', image: '/assets/cases/aline-perfumaria/home-cover.webp', images: ['/assets/cases/aline-perfumaria/04.webp', '/assets/cases/aline-perfumaria/13.webp', '/assets/cases/aline-perfumaria/16.webp', '/assets/cases/aline-perfumaria/20.webp', '/assets/cases/aline-perfumaria/24.webp', '/assets/cases/aline-perfumaria/25.webp', '/assets/cases/aline-perfumaria/26.webp', '/assets/cases/aline-perfumaria/27.webp', '/assets/cases/aline-perfumaria/30.webp'], category: 'Direção de Arte', title: 'Aline Alta Perfumaria', description: 'Identidade visual para uma perfumaria de luxo, construída a partir de um símbolo autoral inspirado no leque de fragrâncias, tipografia expressiva e uma paleta de lilás, salmão e pêssego. O sistema ganha vida em embalagens, materiais impressos e uma direção de arte editorial para as redes sociais.', service: 'Branding', year: '2023', showCaseLink: false },
 ]
 const caseFilterGroups = [
   { id: 'web', label: 'Website', categories: ['Website'] },
@@ -83,7 +77,7 @@ const caseFilterGroups = [
   { id: 'brand', label: 'Direção de Arte', categories: ['Direção de Arte'] },
   { id: '3d', label: '3D Packshot', categories: ['3D Packshot'] },
 ] as const
-const caseAnchorByCard: Record<string, string> = { '01': 'mana-poke', '02': 'dona', '03': 'centro-oeste', '04': 'os-turbo', '05': 'checkin', '06': 'guardasol', '07': 'santa-casa', '08': 'criosfera', '09': 'bfx-website', '12': 'vivacemare', '13': 'torus', '14': 'edge', '15': 'saber-gestao', '16': 'mais-view', '17': 'chocolateria-natal', '18': 'geracao-agro', '19': 'dr-joao-paulo-lira', '20': 'natuee', '21': 'prpay', '23': 'braga-solucoes', '24': 'foco', '25': 'pascoa-chocolateria', '26': 'moda-latina', '27': 'scuderia', '28': 'aline-perfumaria', '29': 'criosfera-identidade' }
+const caseAnchorByCard: Record<string, string> = { '01': 'mana-poke', '02': 'dona', '03': 'centro-oeste', '04': 'os-turbo', '05': 'checkin', '06': 'guardasol', '07': 'santa-casa', '08': 'criosfera', '09': 'bfx-website', '12': 'vivacemare', '13': 'torus', '14': 'edge', '15': 'saber-gestao', '16': 'mais-view', '17': 'chocolateria-natal', '18': 'geracao-agro', '19': 'dr-joao-paulo-lira', '20': 'natuee', '21': 'prpay', '23': 'braga-solucoes', '24': 'foco', '25': 'pascoa-chocolateria', '29': 'criosfera-identidade' }
 const load = <T,>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) || '') as T } catch { return fallback } }
 const loadCards = () => {
   const saved = load<Card[]>('haus-cards', [])
@@ -392,9 +386,6 @@ const caseBrandLogos = [
   { file: 'torus.png', name: 'Torus' },
   { file: 'mana-poke.png', name: 'Mana Poke' },
   { file: 'os-turbo-capsule.png', name: 'OS Turbo', treatment: 'capsule' },
-  { file: 'scuderia.png', name: 'Scuderia' },
-  { file: 'aline.png', name: 'Aline Alta Perfumaria' },
-  { file: 'moda-latina.png', name: 'Moda Latina' },
   { file: 'criosfera-negative.png', name: 'Criosfera I' },
   { file: 'centro-oeste-white.png', name: 'Centro Oeste Laticínios' },
   { file: 'checkin.png', name: 'Checkin' },
