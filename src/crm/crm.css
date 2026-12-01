@@ -94,7 +94,7 @@
 .crm-view-toggle { display: flex; gap: 4px; border: 1px solid var(--crm-line); border-radius: 7px; padding: 3px; margin-left: auto; }
 .crm-view-toggle button { width: 30px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 5px; color: #7a8781; cursor: pointer; }
 .crm-view-toggle button.active { background: #e8f8ed; color: #126c3d; }
-.crm-kanban { display: grid; grid-template-columns: repeat(4, minmax(190px, 1fr)); gap: 10px; overflow-x: auto; }
+.crm-kanban { display: grid; grid-template-columns: repeat(5, minmax(190px, 1fr)); gap: 10px; overflow-x: auto; }
 .crm-kanban-column { min-height: 280px; border: 1px solid var(--crm-line); border-radius: 9px; background: #f8fbf9; padding: 10px; }
 .crm-kanban-heading { display: flex; align-items: center; gap: 7px; padding: 3px 2px 11px; font-size: 12px; }
 .crm-kanban-heading > strong { flex: 1; }
@@ -147,8 +147,8 @@
 .crm-analytics-notes span { padding: 13px; border: 1px solid var(--crm-line); border-radius: 7px; color: var(--crm-muted); font-size: 12px; }
 .crm-analytics-notes strong { display: block; color: var(--crm-ink); font-size: 22px; margin-bottom: 4px; }
 .crm-form-error { margin: 0; padding: 9px 10px; border: 1px solid #f1c4c1; border-radius: 6px; background: #fff2f1; color: #a6403a; font-size: 12px; }
-@media (max-width: 980px) { .crm-kanban { grid-template-columns: repeat(4, 220px); } .crm-analytics-grid { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .crm-mobile-scrim { display: block; position: fixed; inset: 0; z-index: 29; border: 0; background: rgba(16, 31, 24, .25); cursor: pointer; }.crm-toolbar .crm-view-toggle { margin-left: 0; }.crm-kanban { grid-template-columns: repeat(4, 220px); }.crm-finance-toolbar, .crm-analytics-toolbar { align-items: flex-start; flex-direction: column; }.crm-period-controls { width: 100%; justify-content: space-between; }.crm-period-range { flex: 1; justify-content: center; }.crm-period-range label { flex-direction: column; align-items: flex-start; }.crm-analytics-notes { grid-template-columns: 1fr; } }
+@media (max-width: 980px) { .crm-kanban { grid-template-columns: repeat(5, 220px); } .crm-analytics-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .crm-mobile-scrim { display: block; position: fixed; inset: 0; z-index: 29; border: 0; background: rgba(16, 31, 24, .25); cursor: pointer; }.crm-toolbar .crm-view-toggle { margin-left: 0; }.crm-kanban { grid-template-columns: repeat(5, 220px); }.crm-finance-toolbar, .crm-analytics-toolbar { align-items: flex-start; flex-direction: column; }.crm-period-controls { width: 100%; justify-content: space-between; }.crm-period-range { flex: 1; justify-content: center; }.crm-period-range label { flex-direction: column; align-items: flex-start; }.crm-analytics-notes { grid-template-columns: 1fr; } }
 
 .crm-checkbox { display: flex; align-items: center; gap: 8px; color: var(--crm-muted); font-size: 12px; }
 .crm-checkbox input { accent-color: var(--crm-green); }
@@ -727,4 +727,86 @@
   .crm-workspace-story-controls { flex-direction:column; align-items:flex-end; }
   .crm-workspace-story-controls select { min-width:118px; }
   .crm-story-sprint-tag { display:none; }
+}
+
+/* Decision dashboard: prioritize risks, cash timing and next actions. */
+.crm-dashboard-stats { grid-template-columns: repeat(6, 1fr); }
+.crm-stat-icon.red { background:#ffebea; color:#bd433c; }
+.crm-dashboard-decision-grid { margin-top:15px; }
+.crm-attention-list { display:grid; gap:7px; }
+.crm-attention-row { display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; padding:10px 0; border:0; border-top:1px solid var(--crm-line); background:transparent; text-align:left; cursor:pointer; }
+.crm-attention-row:first-child { border-top:0; }
+.crm-attention-row:hover { background:#fbfdfb; }
+.crm-attention-icon { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; background:#fff3d3; color:#946206; }
+.crm-attention-row.red .crm-attention-icon { background:#ffebea; color:#bd433c; }
+.crm-attention-row.blue .crm-attention-icon { background:#eaf3ff; color:#3c70ae; }
+.crm-attention-row > span:nth-child(2) { min-width:0; }
+.crm-attention-row strong, .crm-attention-row small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.crm-attention-row strong { color:var(--crm-ink); font-size:12px; }
+.crm-attention-row small { margin-top:3px; color:var(--crm-muted); font-size:11px; }
+.crm-attention-action { display:inline-flex; align-items:center; gap:3px; color:#137542; font-size:10px; font-weight:800; white-space:nowrap; }
+.crm-good-state { display:grid; justify-items:center; gap:7px; padding:30px 12px 22px; color:#137542; text-align:center; }
+.crm-good-state strong { color:var(--crm-ink); font-size:13px; }
+.crm-good-state span { color:var(--crm-muted); font-size:11px; }
+.crm-health-list { display:grid; gap:17px; }
+.crm-health-metric > div:first-child { display:flex; justify-content:space-between; gap:10px; align-items:center; color:var(--crm-muted); font-size:12px; }
+.crm-health-metric strong { color:var(--crm-ink); font-size:16px; }
+.crm-health-bar { height:7px; margin-top:8px; overflow:hidden; border-radius:999px; background:#edf2ef; }
+.crm-health-bar i { display:block; height:100%; border-radius:inherit; background:#2dbb70; }
+.crm-health-summary { display:flex; flex-wrap:wrap; gap:8px; padding-top:14px; border-top:1px solid var(--crm-line); color:var(--crm-muted); font-size:11px; }
+.crm-health-summary span { padding:6px 8px; border-radius:6px; background:#f5f8f6; }
+.crm-health-summary b { color:var(--crm-ink); }
+.crm-forecast-total { display:flex; align-items:baseline; gap:8px; padding:0 0 12px; }
+.crm-forecast-total strong { color:#137542; font-size:24px; }
+.crm-forecast-total span { color:var(--crm-muted); font-size:11px; }
+.crm-forecast-list { display:grid; gap:0; }
+.crm-forecast-row { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--crm-line); }
+.crm-forecast-row > span:last-child { text-align:right; }
+.crm-forecast-row strong, .crm-forecast-row small { display:block; }
+.crm-forecast-row strong { color:var(--crm-ink); font-size:12px; }
+.crm-forecast-row small { margin-top:3px; color:var(--crm-muted); font-size:10px; }
+.crm-forecast-empty { padding:17px 0; color:var(--crm-muted); font-size:12px; }
+@media (max-width:700px) {
+  .crm-dashboard-stats { grid-template-columns:repeat(2, minmax(150px, 1fr)); }
+  .crm-attention-row { grid-template-columns:30px minmax(0,1fr); }
+  .crm-attention-action { grid-column:2; justify-self:start; }
+}
+
+/* Project cards: show health, progress and the next decision at a glance. */
+.crm-kanban-card {
+  display: grid;
+  gap: 11px;
+  min-height: 218px;
+  padding: 13px;
+  border-radius: 10px;
+  border-left: 3px solid transparent;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.crm-kanban-card.has-attention { border-left-color: #e3b33d; }
+.crm-kanban-card.is-late { border-left-color: #d65a54; background: #fffdfd; }
+.crm-kanban-card:focus-visible { outline: 3px solid #b8e7c8; outline-offset: 2px; }
+.crm-kanban-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.crm-kanban-card-title { min-width: 0; }
+.crm-kanban-card-title strong, .crm-kanban-card-title small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crm-kanban-card-title strong { color: var(--crm-ink); font-size: 13px; }
+.crm-kanban-card-title small { margin-top: 4px; color: var(--crm-muted); font-size: 11px; }
+.crm-kanban-card-header .crm-badge { flex: 0 0 auto; padding: 3px 7px; font-size: 10px; }
+.crm-kanban-card-summary { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px 0; border-top: 1px solid var(--crm-line); border-bottom: 1px solid var(--crm-line); }
+.crm-kanban-card-summary small, .crm-kanban-card-summary strong { display: block; }
+.crm-kanban-card-summary small { color: var(--crm-muted); font-size: 10px; }
+.crm-kanban-card-summary strong { margin-top: 4px; color: var(--crm-ink); font-size: 13px; }
+.crm-kanban-card-summary > div:last-child { text-align: right; }
+.crm-kanban-progress { display: grid; gap: 6px; }
+.crm-kanban-progress-label { display: flex; justify-content: space-between; gap: 8px; color: var(--crm-muted); font-size: 10px; }
+.crm-kanban-progress-label strong { color: var(--crm-ink); font-size: 10px; }
+.crm-kanban-progress-track { height: 5px; overflow: hidden; border-radius: 999px; background: #eaf0ec; }
+.crm-kanban-progress-track i { display: block; height: 100%; min-width: 0; border-radius: inherit; background: #2dbb70; transition: width .2s ease; }
+.crm-kanban-next-action { display: flex; align-items: flex-start; gap: 6px; min-height: 30px; color: #336b4c; font-size: 11px; line-height: 1.35; }
+.crm-kanban-next-action svg { flex: 0 0 auto; margin-top: 1px; color: #2b9b5e; }
+.crm-kanban-next-action.is-empty { color: #9a710e; }
+.crm-kanban-next-action.is-empty svg { color: #c38d13; }
+.crm-kanban-card .crm-kanban-meta { margin-top: 0; padding-top: 9px; border-top: 1px solid var(--crm-line); }
+.crm-kanban-card .crm-kanban-status { margin-top: 0; }
+@media (max-width:700px) {
+  .crm-kanban-card { min-height: 210px; }
 }

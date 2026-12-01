@@ -8,9 +8,9 @@ import { formatBRL } from './money'
 type ClientForm = { name: string; company: string; email: string; phone: string; notes: string }
 const emptyClient: ClientForm = { name: '', company: '', email: '', phone: '', notes: '' }
 
-export function NewProjectWithSolutions({ clients: initialClients, services, stages = ['Briefing', 'Em produção', 'Em revisão', 'Concluído'], close, reload }: { clients: Client[]; services: Service[]; stages?: string[]; close: () => void; reload: () => void }) {
+export function NewProjectWithSolutions({ clients: initialClients, services, stages = ['Backlog', 'Briefing', 'Em produção', 'Em revisão', 'Concluído'], close, reload }: { clients: Client[]; services: Service[]; stages?: string[]; close: () => void; reload: () => void }) {
   const [clients, setClients] = useState(initialClients)
-  const [form, setForm] = useState({ name: '', clientId: initialClients[0]?.id ?? '', status: 'Briefing' as ProjectStatus, startDate: new Date().toISOString().slice(0, 10), dueDate: '', nextAction: '', upsellDate: '', value: '0', notes: '' })
+  const [form, setForm] = useState({ name: '', clientId: initialClients[0]?.id ?? '', status: 'Backlog' as ProjectStatus, startDate: new Date().toISOString().slice(0, 10), dueDate: '', nextAction: '', upsellDate: '', value: '0', notes: '' })
   const [clientForm, setClientForm] = useState<ClientForm>(emptyClient)
   const [selected, setSelected] = useState<string[]>([])
   const [showClientForm, setShowClientForm] = useState(initialClients.length === 0)

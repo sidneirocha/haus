@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
+  AlertTriangle,
   ArrowLeft,
   ArrowUpRight,
   ArrowRight,
   BriefcaseBusiness,
   CalendarDays,
   Check,
+  CheckCircle2,
   ChevronRight,
   CircleDollarSign,
   Clock3,
@@ -71,6 +73,7 @@ import type {
   ProjectStatus,
   Quote,
   Service,
+  Story,
 } from "./types";
 import "./crm.css";
 
@@ -133,7 +136,7 @@ const cycleDays = (project: Project) => {
       : new Date();
   return Math.max(0, Math.ceil((end.getTime() - start.getTime()) / 86400000));
 };
-const defaultStages = ["Briefing", "Em produção", "Em revisão", "Concluído"];
+const defaultStages = ["Backlog", "Briefing", "Em produção", "Em revisão", "Concluído"];
 const path = (value: string) =>
   `${import.meta.env.BASE_URL}${value.replace(/^\//, "")}`;
 async function copyText(value: string) {
@@ -503,22 +506,46 @@ function Dashboard({
   results: SearchResult[];
   onSelectResult: (result: SearchResult) => void;
 }) {
-  const dueSoon = data.projects
-    .filter((item) => item.status !== "Concluído")
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-    .slice(0, 3);
-  const pendingQuotes = data.quotes.filter(
-    (item) => item.status === "Publicado",
-  );
-  const installments = data.quotes
-    .flatMap((quote) => quote.installments.map((item) => ({ ...item, quote })))
-    .filter((item) => item.status !== "Pago");
+  const quoteTotal = (quote: Quote) => quote.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const activeProjects = data.projects.filter((item) => item.status !== "Concluído" && item.status !== "Arquivo");
+  const dueSoon = activeProjects.filter((item) => !parseDate(item.dueDate) || daysUntil(item.dueDate) <= 14).sort((a, b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)).slice(0, 4);
+  const pendingQuotes = data.quotes.filter((item) => item.status === "Publicado");
+  const installments = data.quotes.flatMap((quote) => (quote.installments ?? []).map((item) => ({ ...item, quote }))).filter((item) => item.status !== "Pago");
+  const pendingFinance = data.finances.filter((item) => item.type === "Entrada" && item.status === "Pendente").map((entry) => ({ id: entry.id, dueDate: entry.nextDueDate || entry.date, amount: entry.amount, label: entry.description, meta: entry.projectName || entry.clientName || "Entrada financeira", overdue: daysUntil(entry.nextDueDate || entry.date) < 0, quote: undefined as Quote | undefined }));
+  const installmentRows = installments.map((item) => ({ id: item.id, dueDate: item.dueDate, amount: item.amount, label: item.quote.company, meta: item.quote.clientName, overdue: daysUntil(item.dueDate) < 0, quote: item.quote }));
+  const receivingRows = [...installmentRows, ...pendingFinance].sort((a, b) => daysUntil(a.dueDate) - daysUntil(b.dueDate));
+  const overdueRows = receivingRows.filter((item) => item.overdue);
+  const receivingNext30 = receivingRows.filter((item) => daysUntil(item.dueDate) >= 0 && daysUntil(item.dueDate) <= 30).reduce((sum, item) => sum + item.amount, 0);
+  const overdueTotal = overdueRows.reduce((sum, item) => sum + item.amount, 0);
+  const acceptedWithoutBilling = data.quotes.filter((quote) => quote.status === "Aceito" && !(quote.installments ?? []).length);
+  const toBillTotal = acceptedWithoutBilling.reduce((sum, quote) => sum + quoteTotal(quote), 0);
+  const pipelineTotal = pendingQuotes.reduce((sum, quote) => sum + quoteTotal(quote), 0);
+  const stories = data.stories ?? [];
+  const blockedStories = stories.filter((story) => story.status === "Bloqueado");
+  const completedStories = stories.filter((story) => story.status === "Concluído").length;
+  const storyCompletion = stories.length ? Math.round(completedStories / stories.length * 100) : 0;
+  const projectsAtRisk = activeProjects.filter((project) => !project.nextAction || !parseDate(project.dueDate) || daysUntil(project.dueDate) <= 7);
+  const expiringQuotes = pendingQuotes.filter((quote) => daysUntil(quote.expiresAt) >= 0 && daysUntil(quote.expiresAt) <= 7);
+  const activeSprints = (data.sprints ?? []).filter((sprint) => sprint.status === "Ativa");
+  const emptySprints = activeSprints.filter((sprint) => !stories.some((story) => story.sprintId === sprint.id));
+  const staleProjects = activeProjects.filter((project) => {
+    const latest = (data.activities ?? []).filter((activity) => activity.entityId === project.id).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    return !latest || daysUntil(latest.createdAt) < -7;
+  });
+  const attentionItems = [
+    ...(overdueRows.length ? [{ id: "overdue", tone: "red", icon: "finance", title: `${overdueRows.length} cobrança${overdueRows.length > 1 ? "s" : ""} em atraso`, detail: `${money(overdueTotal)} precisa de acompanhamento`, actionLabel: "Ver financeiro", action: () => setView("financas") }] : []),
+    ...projectsAtRisk.slice(0, 3).map((project) => ({ id: `project-${project.id}`, tone: "amber", icon: "project", title: project.name, detail: !project.nextAction ? "Sem próxima ação definida" : !parseDate(project.dueDate) ? "Sem prazo definido" : `Vence em ${Math.max(0, daysUntil(project.dueDate))} dias`, actionLabel: "Abrir projeto", action: () => onProjectClick(project) })),
+    ...(blockedStories.length ? [{ id: "blocked", tone: "red", icon: "story", title: `${blockedStories.length} história${blockedStories.length > 1 ? "s" : ""} bloqueada${blockedStories.length > 1 ? "s" : ""}`, detail: "A execução pode parar sem uma decisão", actionLabel: "Ver projetos", action: () => setView("projetos") }] : []),
+    ...(expiringQuotes.length ? [{ id: "expiring", tone: "blue", icon: "quote", title: `${expiringQuotes.length} orçamento${expiringQuotes.length > 1 ? "s" : ""} expirando`, detail: "Validade termina nos próximos 7 dias", actionLabel: "Ver orçamentos", action: () => setView("orcamentos") }] : []),
+    ...(emptySprints.length ? [{ id: "empty-sprints", tone: "amber", icon: "sprint", title: `${emptySprints.length} sprint${emptySprints.length > 1 ? "s" : ""} sem histórias`, detail: "O ciclo está ativo, mas não há trabalho atribuído", actionLabel: "Ver projetos", action: () => setView("projetos") }] : []),
+  ].slice(0, 6);
   return (
     <>
       <Topbar
         title="Visão geral"
         onAdd={() => setView("orcamentos")}
         addLabel="Novo orçamento"
+        onRefresh={reload}
         search={search}
         onSearch={onSearch}
         results={results}
@@ -537,122 +564,60 @@ function Dashboard({
             </div>
           </div>
         )}
-        <div className="crm-stats">
-          <Stat
-            label="Projetos ativos"
-            value={
-              data.projects.filter((item) => item.status !== "Concluído").length
-            }
-            detail="em andamento"
-            icon={BriefcaseBusiness}
-          />
-          <Stat
-            label="Vencendo em breve"
-            value={
-              dueSoon.filter((item) => daysUntil(item.dueDate) <= 14).length
-            }
-            detail="próximos 14 dias"
-            icon={Clock3}
-            tone="amber"
-          />
-          <Stat
-            label="Orçamentos abertos"
-            value={pendingQuotes.length}
-            detail="aguardando resposta"
-            icon={FileText}
-            tone="blue"
-          />
-          <Stat
-            label="A receber"
-            value={money(
-              installments.reduce((sum, item) => sum + item.amount, 0),
-            )}
-            detail={`${installments.length} parcelas pendentes`}
-            icon={CircleDollarSign}
-            tone="purple"
-          />
+        <div className="crm-stats crm-dashboard-stats">
+          <Stat label="Projetos ativos" value={activeProjects.length} detail={`${projectsAtRisk.length} em atenção`} icon={BriefcaseBusiness} />
+          <Stat label="A receber · 30 dias" value={money(receivingNext30)} detail={`${receivingRows.length} cobranças programadas`} icon={CircleDollarSign} tone="purple" />
+          <Stat label="Em atraso" value={money(overdueTotal)} detail={`${overdueRows.length} cobranças vencidas`} icon={AlertTriangle} tone="red" />
+          <Stat label="A faturar" value={money(toBillTotal)} detail={`${acceptedWithoutBilling.length} aceitos sem parcelas`} icon={TrendingUp} tone="amber" />
+          <Stat label="Pipeline aberto" value={money(pipelineTotal)} detail={`${pendingQuotes.length} aguardando resposta`} icon={FileText} tone="blue" />
+          <Stat label="Histórias bloqueadas" value={blockedStories.length} detail={`${storyCompletion}% concluído`} icon={Clock3} tone={blockedStories.length ? "red" : "green"} />
         </div>
-        <div className="crm-dashboard-grid">
+        <div className="crm-dashboard-grid crm-dashboard-decision-grid">
           <Card>
             <div className="crm-card-heading">
               <div>
-                <h2>Projetos em andamento</h2>
-                <p>Próximos prazos e ações importantes.</p>
+                <h2>Atenção agora</h2>
+                <p>Problemas que pedem uma decisão ou correção.</p>
               </div>
-              <button
-                className="crm-text-button"
-                onClick={() => setView("projetos")}
-              >
-                Ver todos <ArrowUpRight size={15} />
-              </button>
             </div>
-            {dueSoon.length ? (
-              <div className="crm-project-list">
-                {dueSoon.map((project) => (
-                  <ProjectRow
-                    key={project.id}
-                    project={project}
-                    onClick={() => onProjectClick(project)}
-                  />
-                ))}
+            {attentionItems.length ? (
+              <div className="crm-attention-list">
+                {attentionItems.map((item) => <button type="button" className={`crm-attention-row ${item.tone}`} key={item.id} onClick={item.action}><span className="crm-attention-icon">{item.icon === "finance" || item.icon === "story" ? <AlertTriangle size={16} /> : item.icon === "project" ? <BriefcaseBusiness size={16} /> : item.icon === "quote" ? <FileText size={16} /> : <Clock3 size={16} />}</span><span><strong>{item.title}</strong><small>{item.detail}</small></span><span className="crm-attention-action">{item.actionLabel}<ChevronRight size={14} /></span></button>)}
               </div>
             ) : (
-              <Empty
-                title="Nenhum projeto em andamento"
-                text="Crie o primeiro projeto para começar."
-              />
+              <div className="crm-good-state"><CheckCircle2 size={22} /><strong>Nenhum risco crítico identificado</strong><span>A operação está sem alertas prioritários neste momento.</span></div>
             )}
           </Card>
           <Card>
             <div className="crm-card-heading">
               <div>
-                <h2>Atalhos rápidos</h2>
-                <p>As ações mais usadas pela operação.</p>
+                <h2>Saúde da operação</h2>
+                <p>Indicadores para acompanhar o ritmo de execução.</p>
               </div>
             </div>
-            <div className="crm-shortcuts">
-              <button onClick={() => setView("clientes")}>
-                <Users size={18} />
-                <span>
-                  <strong>Adicionar cliente</strong>
-                  <small>Cadastre uma nova conta</small>
-                </span>
-                <ChevronRight size={16} />
-              </button>
-              <button onClick={() => setView("projetos")}>
-                <BriefcaseBusiness size={18} />
-                <span>
-                  <strong>Acompanhar projeto</strong>
-                  <small>Veja prazos e próximas ações</small>
-                </span>
-                <ChevronRight size={16} />
-              </button>
-              <button onClick={() => setView("servicos")}>
-                <Wrench size={18} />
-                <span>
-                  <strong>Biblioteca de serviços</strong>
-                  <small>Reutilize itens em propostas</small>
-                </span>
-                <ChevronRight size={16} />
-              </button>
-            </div>
+            <div className="crm-health-list"><div className="crm-health-metric"><div><span>Histórias concluídas</span><strong>{storyCompletion}%</strong></div><div className="crm-health-bar"><i style={{ width: `${storyCompletion}%` }} /></div></div><div className="crm-health-metric"><div><span>Projetos com próxima ação</span><strong>{activeProjects.length ? Math.round((activeProjects.length - projectsAtRisk.filter(project => !project.nextAction).length) / activeProjects.length * 100) : 0}%</strong></div><div className="crm-health-bar"><i style={{ width: `${activeProjects.length ? Math.round((activeProjects.length - projectsAtRisk.filter(project => !project.nextAction).length) / activeProjects.length * 100) : 0}%` }} /></div></div><div className="crm-health-summary"><span><b>{staleProjects.length}</b> sem atividade há 7+ dias</span><span><b>{blockedStories.length}</b> bloqueadas</span><span><b>{emptySprints.length}</b> sprints vazias</span></div></div>
+          </Card>
+        </div>
+        <div className="crm-dashboard-grid">
+          <Card>
+            <div className="crm-card-heading"><div><h2>Projetos próximos do prazo</h2><p>Priorize o que pode virar atraso.</p></div><button className="crm-text-button" onClick={() => setView("projetos")}>Ver todos <ArrowUpRight size={15} /></button></div>
+            {dueSoon.length ? <div className="crm-project-list">{dueSoon.map((project) => <ProjectRow key={project.id} project={project} onClick={() => onProjectClick(project)} />)}</div> : <Empty title="Nenhum prazo crítico" text="Os projetos ativos não vencem nos próximos 14 dias." />}
+          </Card>
+          <Card>
+            <div className="crm-card-heading"><div><h2>Previsão de recebimentos</h2><p>Valores programados e entradas pendentes.</p></div><button className="crm-text-button" onClick={() => setView("financas")}>Ver financeiro <ArrowUpRight size={15} /></button></div>
+            <div className="crm-forecast-total"><strong>{money(receivingNext30)}</strong><span>previstos nos próximos 30 dias</span></div>
+            {receivingRows.length ? <div className="crm-forecast-list">{receivingRows.slice(0, 4).map((item) => <div className="crm-forecast-row" key={item.id}><span><strong>{item.label}</strong><small>{item.meta}</small></span><span><strong>{money(item.amount)}</strong><small className={item.overdue ? "crm-danger" : ""}>{item.overdue ? "Em atraso" : date(item.dueDate)}</small></span></div>)}</div> : <div className="crm-forecast-empty">Nenhum recebimento programado.</div>}
           </Card>
         </div>
         <Card>
           <div className="crm-card-heading">
             <div>
-              <h2>Parcelas pendentes</h2>
-              <p>Controle manual de pagamentos do suporte e projetos.</p>
+              <h2>Fila financeira</h2>
+              <p>Parcelas e entradas que precisam de acompanhamento.</p>
             </div>
-            <button
-              className="crm-icon-button"
-              onClick={reload}
-              aria-label="Atualizar"
-            >
-              <Clock3 size={16} />
-            </button>
+            <button className="crm-text-button" onClick={() => setView("financas")}>Abrir financeiro <ArrowUpRight size={15} /></button>
           </div>
-          {installments.length ? (
+          {receivingRows.length ? (
             <div className="crm-table-wrap">
               <table className="crm-table">
                 <thead>
@@ -665,36 +630,19 @@ function Dashboard({
                   </tr>
                 </thead>
                 <tbody>
-                  {installments.map((item) => (
+                  {receivingRows.slice(0, 8).map((item) => (
                     <tr key={item.id}>
                       <td>
-                        <strong>{item.quote.company}</strong>
-                        <small>{item.quote.clientName}</small>
+                        <strong>{item.label}</strong>
+                        <small>{item.meta}</small>
                       </td>
-                      <td>{date(item.dueDate)}</td>
+                      <td>{item.overdue ? <span className="crm-danger">Atrasada</span> : date(item.dueDate)}</td>
                       <td>{money(item.amount)}</td>
                       <td>
-                        <Badge
-                          tone={daysUntil(item.dueDate) < 0 ? "red" : "amber"}
-                        >
-                          {daysUntil(item.dueDate) < 0
-                            ? "Atrasada"
-                            : "Pendente"}
-                        </Badge>
+                        <Badge tone={item.overdue ? "red" : "amber"}>{item.overdue ? "Ação necessária" : "Pendente"}</Badge>
                       </td>
                       <td>
-                        <Button
-                          variant="ghost"
-                          onClick={async () => {
-                            await crmRepository.markInstallmentPaid(
-                              item.quote.id,
-                              item.id,
-                            );
-                            reload();
-                          }}
-                        >
-                          Marcar paga
-                        </Button>
+                        {item.quote && <Button variant="ghost" onClick={async () => { await crmRepository.markInstallmentPaid(item.quote!.id, item.id); reload(); }}>Marcar paga</Button>}
                       </td>
                     </tr>
                   ))}
@@ -703,8 +651,8 @@ function Dashboard({
             </div>
           ) : (
             <Empty
-              title="Tudo em dia"
-              text="Não há parcelas pendentes no momento."
+              title="Nenhuma cobrança pendente"
+              text="Quando houver parcelas ou entradas previstas, elas aparecerão aqui."
             />
           )}
         </Card>
@@ -1009,13 +957,108 @@ function Clients({
   );
 }
 
+function ProjectKanbanCard({
+  project,
+  stories,
+  stages,
+  dragged,
+  onSelect,
+  onMove,
+  onDragStart,
+  onDragEnd,
+}: {
+  project: Project;
+  stories: Story[];
+  stages: string[];
+  dragged: boolean;
+  onSelect: (project: Project) => void;
+  onMove: (id: string, status: ProjectStatus) => void;
+  onDragStart: (event: React.DragEvent, projectId: string) => void;
+  onDragEnd: () => void;
+}) {
+  const projectStories = stories.filter((story) => story.projectId === project.id);
+  const completedStories = projectStories.filter((story) => story.status === "Concluído").length;
+  const blockedStories = projectStories.filter((story) => story.status === "Bloqueado").length;
+  const hasDueDate = Boolean(parseDate(project.dueDate));
+  const due = hasDueDate ? daysUntil(project.dueDate) : null;
+  const isLate = due !== null && due < 0;
+  const isSoon = due !== null && due >= 0 && due <= 7;
+  const hasAttention = isLate || isSoon || !project.nextAction || blockedStories > 0 || !hasDueDate;
+  const badgeTone = blockedStories > 0 || isLate ? "red" : hasAttention ? "amber" : "green";
+  const badgeLabel = blockedStories > 0 ? "Bloqueado" : !project.nextAction ? "Sem ação" : !hasDueDate ? "Sem prazo" : isLate ? "Atrasado" : isSoon ? "Atenção" : "No prazo";
+  const progress = projectStories.length ? Math.round((completedStories / projectStories.length) * 100) : 0;
+  return (
+    <article
+      className={`crm-kanban-card crm-clickable ${hasAttention ? "has-attention" : ""} ${isLate ? "is-late" : ""} ${dragged ? "is-dragging" : ""}`}
+      draggable
+      role="button"
+      tabIndex={0}
+      aria-label={`Abrir detalhes de ${project.name}`}
+      onClick={() => onSelect(project)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect(project);
+        }
+      }}
+      onDragStart={(event) => onDragStart(event, project.id)}
+      onDragEnd={onDragEnd}
+    >
+      <div className="crm-kanban-card-header">
+        <div className="crm-kanban-card-title">
+          <strong>{project.name}</strong>
+          <small>{project.clientName}</small>
+        </div>
+        <Badge tone={badgeTone}>
+          {badgeLabel}
+        </Badge>
+      </div>
+      <div className="crm-kanban-card-summary">
+        <div><small>Valor</small><strong>{money(project.value)}</strong></div>
+        <div>
+          <small>Prazo</small>
+          <strong className={isLate ? "crm-danger" : ""}>
+            {due === null ? "Sem prazo definido" : isLate ? `${Math.abs(due)}d atrasado` : due === 0 ? "vence hoje" : `vence em ${due}d`}
+          </strong>
+        </div>
+      </div>
+      <div className="crm-kanban-progress" aria-label={`${completedStories} de ${projectStories.length} histórias concluídas`}>
+        <div className="crm-kanban-progress-label">
+          <span>{projectStories.length ? `${completedStories} de ${projectStories.length} histórias` : "Sem histórias cadastradas"}</span>
+          <strong>{projectStories.length ? `${progress}%` : "—"}</strong>
+        </div>
+        <div className="crm-kanban-progress-track"><i style={{ width: `${progress}%` }} /></div>
+      </div>
+      <div className={`crm-kanban-next-action ${!project.nextAction ? "is-empty" : ""}`}>
+        {blockedStories > 0 ? <AlertTriangle size={14} /> : <ArrowRight size={14} />}
+        <span>{blockedStories > 0 ? `${blockedStories} história${blockedStories === 1 ? "" : "s"} bloqueada${blockedStories === 1 ? "" : "s"}` : project.nextAction || "Definir próxima ação"}</span>
+      </div>
+      <div className="crm-kanban-meta">
+        <span><CalendarDays size={13} />{date(project.dueDate)}</span>
+        <span title="Tempo de ciclo do projeto">Ciclo {cycleDays(project)}d</span>
+      </div>
+      <select
+        className="crm-kanban-status"
+        value={project.status}
+        onClick={(event) => event.stopPropagation()}
+        onChange={(event) => onMove(project.id, event.target.value as ProjectStatus)}
+        aria-label={`Mover ${project.name}`}
+      >
+        {stages.map((stage) => <option key={stage}>{stage}</option>)}
+      </select>
+    </article>
+  );
+}
+
 function ProjectKanban({
   projects,
+  stories,
   stages,
   onMove,
   onSelect,
 }: {
   projects: Project[];
+  stories: Story[];
   stages: string[];
   onMove: (id: string, status: ProjectStatus) => void;
   onSelect: (project: Project) => void;
@@ -1064,59 +1107,24 @@ function ProjectKanban({
             <div className="crm-kanban-list">
               {items.length ? (
                 items.map((project) => (
-                  <article
-                    className={`crm-kanban-card crm-clickable ${dragged === project.id ? "is-dragging" : ""}`}
+                  <ProjectKanbanCard
                     key={project.id}
-                    draggable
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Abrir detalhes de ${project.name}`}
-                    onClick={() => onSelect(project)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        onSelect(project);
-                      }
-                    }}
-                    onDragStart={(event) => {
+                    project={project}
+                    stories={stories}
+                    stages={stages}
+                    dragged={dragged === project.id}
+                    onSelect={onSelect}
+                    onMove={onMove}
+                    onDragStart={(event, projectId) => {
                       setDragged(project.id);
                       event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("text/plain", project.id);
+                      event.dataTransfer.setData("text/plain", projectId);
                     }}
                     onDragEnd={() => {
                       setDragged(null);
                       setTarget(null);
                     }}
-                  >
-                    <strong>{project.name}</strong>
-                    <small>{project.clientName}</small>
-                    <div className="crm-kanban-meta">
-                      <span>
-                        <CalendarDays size={13} />
-                        {date(project.dueDate)}
-                      </span>
-                      <span title="Tempo de ciclo do projeto">
-                        Ciclo {cycleDays(project)}d
-                      </span>
-                    </div>
-                    <div className="crm-kanban-value">
-                      {money(project.value)}
-                    </div>
-                    <p>{project.nextAction || "Sem próxima ação definida."}</p>
-                    <select
-                      className="crm-kanban-status"
-                      value={project.status}
-                      onClick={(event) => event.stopPropagation()}
-                      onChange={(event) =>
-                        onMove(project.id, event.target.value as ProjectStatus)
-                      }
-                      aria-label={`Mover ${project.name}`}
-                    >
-                      {stages.map((stage) => (
-                        <option key={stage}>{stage}</option>
-                      ))}
-                    </select>
-                  </article>
+                  />
                 ))
               ) : (
                 <div className="crm-kanban-empty">Nenhum projeto</div>
@@ -1326,6 +1334,7 @@ function Projects({
           ) : (
             <ProjectKanban
               projects={projects}
+              stories={data.stories ?? []}
               stages={stages}
               onMove={moveProject}
               onSelect={setSelected}
@@ -1792,6 +1801,7 @@ function Analytics({ data }: { data: DashboardData }) {
   ).length;
   const max = Math.max(incoming, outgoing, 1);
   const columns: ProjectStatus[] = [
+    "Backlog",
     "Briefing",
     "Em produção",
     "Em revisão",
@@ -2922,7 +2932,7 @@ function NewProject({
   const [form, setForm] = useState({
     name: "",
     clientId: clients[0]?.id ?? "",
-    status: "Briefing" as ProjectStatus,
+    status: "Backlog" as ProjectStatus,
     startDate: new Date().toISOString().slice(0, 10),
     dueDate: "",
     nextAction: "",
@@ -2983,6 +2993,7 @@ function NewProject({
                 setForm({ ...form, status: e.target.value as ProjectStatus })
               }
             >
+              <option>Backlog</option>
               <option>Briefing</option>
               <option>Em produção</option>
               <option>Em revisão</option>
@@ -3638,9 +3649,9 @@ function readProjectStages() {
   try {
     const stored = localStorage.getItem("haus-project-stages");
     const parsed = stored ? JSON.parse(stored) : null;
-    return Array.isArray(parsed) && parsed.length
-      ? parsed.filter((item) => typeof item === "string")
-      : defaultStages;
+    if (!Array.isArray(parsed) || !parsed.length) return defaultStages;
+    const savedStages = parsed.filter((item) => typeof item === "string");
+    return savedStages.includes("Backlog") ? savedStages : ["Backlog", ...savedStages];
   } catch {
     return defaultStages;
   }

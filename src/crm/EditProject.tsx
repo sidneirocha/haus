@@ -29,7 +29,7 @@ type ProjectForm = {
   notes: string
 }
 
-export function EditProject({ project, clients, services = [], stages = ['Briefing', 'Em produção', 'Em revisão', 'Concluído'], close, reload, drawer = false, data }: EditProjectProps) {
+export function EditProject({ project, clients, services = [], stages = ['Backlog', 'Briefing', 'Em produção', 'Em revisão', 'Concluído'], close, reload, drawer = false, data }: EditProjectProps) {
   const availableServices = services.length ? services : (project.solutions ?? []).map(solution => ({ id: solution.serviceId || solution.id, name: solution.name, description: '', category: 'Projeto', price: solution.value, billing: solution.billing, active: true }))
   const initialValue = project.solutions?.length ? project.solutions.reduce((sum, solution) => sum + solution.value, 0) : project.value
   const [form, setForm] = useState<ProjectForm>({ name: project.name, clientId: project.clientId, status: project.status, startDate: toInputDate(project.startDate), dueDate: toInputDate(project.dueDate), nextAction: project.nextAction, upsellDate: toInputDate(project.upsellDate), value: String(initialValue), notes: project.notes })

@@ -24,6 +24,7 @@ const money = (value: number) =>
 const daysUntil = (value: string) =>
   Math.ceil((new Date(`${value}T12:00:00`).getTime() - Date.now()) / 86400000);
 const statuses: ProjectStatus[] = [
+  "Backlog",
   "Briefing",
   "Em produção",
   "Em revisão",
