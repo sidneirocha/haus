@@ -379,7 +379,6 @@ const caseBrandLogos = [
   { file: 'edge-white.png', name: 'Edge' },
   { file: 'saber-gestao-source.png', name: 'Saber Gestão', treatment: 'dark' },
   { file: 'mais-view-source.png', name: 'Mais View', treatment: 'dark' },
-  { file: 'prpay-source.png', name: 'PrPay', treatment: 'dark' },
   { file: 'foco-source.png', name: 'Foco', treatment: 'dark' },
   { file: 'dona-cervejaria-source.png', name: 'Dona Cervejaria', treatment: 'alpha' },
   { file: 'vivacemare.png', name: 'Vivacemare Investimentos' },
