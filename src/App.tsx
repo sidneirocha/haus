@@ -709,6 +709,100 @@ function Contact() {
   </main>
 }
 
+function BudgetRequest() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [projectType, setProjectType] = useState('Website')
+  const turnstileContainer = useRef<HTMLDivElement>(null)
+  const turnstileWidget = useRef<string | null>(null)
+  const formStartedAt = useRef(Date.now())
+  useEffect(() => {
+    const renderWidget = () => {
+      if (!turnstileContainer.current || !window.turnstile || turnstileWidget.current) return
+      turnstileWidget.current = window.turnstile.render(turnstileContainer.current, {
+        sitekey: turnstileSiteKey,
+        callback: token => setTurnstileToken(token),
+        'expired-callback': () => setTurnstileToken(''),
+        'error-callback': () => setTurnstileToken(''),
+      })
+    }
+    if (window.turnstile) renderWidget()
+    else {
+      const existing = document.querySelector('script[data-turnstile]') as HTMLScriptElement | null
+      const script = existing || document.createElement('script')
+      if (!existing) { script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.async = true; script.defer = true; script.dataset.turnstile = 'true'; document.head.appendChild(script) }
+      script.addEventListener('load', renderWidget)
+      return () => script.removeEventListener('load', renderWidget)
+    }
+    return () => { if (turnstileWidget.current && window.turnstile) { window.turnstile.remove(turnstileWidget.current); turnstileWidget.current = null } }
+  }, [])
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const honeypot = String(formData.get('website') || '').trim()
+    const lastSubmission = Number(window.sessionStorage.getItem('haus-last-budget-submit') || 0)
+    if (honeypot || Date.now() - formStartedAt.current < 1800 || Date.now() - lastSubmission < 60000 || !turnstileToken) { setStatus('error'); return }
+    const name = String(formData.get('nome') || '').trim()
+    const company = String(formData.get('empresa') || '').trim()
+    const email = String(formData.get('email') || '').trim()
+    const phone = String(formData.get('telefone') || '').trim()
+    const details = String(formData.get('detalhes') || '').trim()
+    const message = [
+      'Solicitação de orçamento pelo site haus.art.br',
+      `Projeto: ${projectType}`,
+      `Empresa: ${company}`,
+      `Telefone/WhatsApp: ${phone}`,
+      `Detalhes: ${details}`,
+    ].join('\n')
+    setStatus('sending')
+    try {
+      await fetch(contactEndpoint, {
+        method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'strict-origin-when-cross-origin',
+        body: JSON.stringify({ action: 'contact.create', nome: name, email, mensagem: message, turnstileToken, requestId: createRequestId() }),
+      })
+      form.reset()
+      setProjectType('Website')
+      setTurnstileToken('')
+      if (turnstileWidget.current && window.turnstile) window.turnstile.reset(turnstileWidget.current)
+      window.sessionStorage.setItem('haus-last-budget-submit', String(Date.now()))
+      setStatus('success')
+    } catch { setStatus('error') }
+  }
+  const options = ['Website', 'Interfaces', 'Sistema / app', 'Identidade visual', 'Ainda não sei']
+  return <main className="contact-page budget-page">
+    <Grid />
+    <SiteHeader />
+    <section className="contact-layout budget-layout">
+      <div className="contact-intro">
+        <p className="eyebrow">Haus / Orçamento</p>
+        <h1><span className="display-line">Vamos dar</span><br /><span className="display-line display-line-muted">forma à ideia.</span></h1>
+        <p>Conte o que você precisa. Vamos entender o cenário e preparar uma proposta alinhada ao seu projeto.</p>
+        <a className="contact-email" href="mailto:contato@haus.art.br">contato@haus.art.br <span aria-hidden="true"><ArrowUpRight className="diagonal-arrow" size={21} strokeWidth={1.8} /></span></a>
+        <div className="budget-note"><span>01</span><p>Se ainda estiver organizando a ideia, tudo bem. Podemos começar pela conversa.</p></div>
+      </div>
+      <form className="contact-form budget-form" onSubmit={submit}>
+        <p className="eyebrow">Sua solicitação</p>
+        <label className="contact-honeypot" aria-hidden="true">Website<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+        <fieldset className="budget-types"><legend>O que você precisa?</legend><div>{options.map(option => <button key={option} type="button" aria-pressed={projectType === option} onClick={() => setProjectType(option)}>{option}</button>)}</div></fieldset>
+        <div className="budget-fields">
+          <label>Seu nome<input name="nome" type="text" placeholder="Como podemos chamar você?" autoComplete="name" minLength={2} required /></label>
+          <label>Empresa ou negócio<input name="empresa" type="text" placeholder="Nome da empresa" autoComplete="organization" required /></label>
+          <label>E-mail<input name="email" type="email" placeholder="voce@empresa.com" autoComplete="email" required /></label>
+          <label>Telefone / WhatsApp<input name="telefone" type="tel" placeholder="(00) 00000-0000" autoComplete="tel" required /></label>
+          <label className="budget-details">Conte um pouco sobre o projeto<textarea name="detalhes" placeholder="Objetivo, prazo ou desafio que quer resolver" rows={4} minLength={8} required /></label>
+        </div>
+        <div ref={turnstileContainer} className="contact-turnstile" aria-label="Verificação antispam" />
+        <button type="submit" disabled={status === 'sending'}>{status === 'success' ? 'Solicitação enviada ✓' : status === 'sending' ? 'Enviando…' : <>Solicitar orçamento <ArrowUpRight className="diagonal-arrow" size={17} strokeWidth={1.8} aria-hidden="true" /></>}</button>
+        {status === 'error' && <p className="contact-form-status" role="alert">Confira os campos e a verificação antispam antes de tentar novamente.</p>}
+        {status === 'success' && <p className="contact-form-status" role="status">Recebemos sua solicitação. Vamos entrar em contato.</p>}
+        <small className="budget-privacy">Usaremos seus dados somente para responder a esta solicitação.</small>
+      </form>
+    </section>
+    <Footer />
+  </main>
+}
+
 function LazyFigmaPrototype({ src, title }: { src: string; title: string }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -964,4 +1058,4 @@ function Admin() {
   return <div className="admin-shell"><div className="admin-top"><Logo /><a href={sitePath('/')}>Voltar para o site</a></div><div className="admin-content"><div className="admin-heading"><p className="eyebrow">Haus / Admin</p><h1>ParallaxMarquee</h1><p>Gerencie os projetos e o movimento da Home.</p></div><div className="admin-grid"><section className="panel"><h2>Cards</h2>{cards.map(c => <div className="card-row" key={c.id}><img src={assetPath(c.image)} alt="" loading="lazy" decoding="async" /><label><span>{c.id} — título</span><input value={c.title} onChange={e => update(c.id, { title: e.target.value })} /></label><label><span>Profundidade</span><input type="number" value={c.depth} onChange={e => update(c.id, { depth: Number(e.target.value) })} /></label><button className={c.active ? 'toggle active' : 'toggle'} onClick={() => update(c.id, { active: !c.active })}>{c.active ? 'Ativo' : 'Off'}</button></div>)}</section><section className="panel settings"><h2>Animação</h2><label><span>Velocidade <b>{settings.speed}</b></span><input type="range" min="0" max="5" step="0.1" value={settings.speed} onChange={e => setSettings({ ...settings, speed: Number(e.target.value) })} /></label><label><span>Direção</span><select value={settings.direction} onChange={e => setSettings({ ...settings, direction: e.target.value as Settings['direction'] })}><option value="left">Esquerda</option><option value="right">Direita</option></select></label><label><span>Largura <b>{settings.cardWidth}px</b></span><input type="range" min="220" max="520" value={settings.cardWidth} onChange={e => setSettings({ ...settings, cardWidth: Number(e.target.value) })} /></label><label><span>Altura <b>{settings.cardHeight}px</b></span><input type="range" min="150" max="320" value={settings.cardHeight} onChange={e => setSettings({ ...settings, cardHeight: Number(e.target.value) })} /></label><label className="check"><input type="checkbox" checked={settings.flow} onChange={e => setSettings({ ...settings, flow: e.target.checked })} /> Flow vertical</label><label className="check"><input type="checkbox" checked={settings.wheel} onChange={e => setSettings({ ...settings, wheel: e.target.checked })} /> Wheel scroll</label><label className="check"><input type="checkbox" checked={settings.dof} onChange={e => setSettings({ ...settings, dof: e.target.checked })} /> Depth of field</label></section></div><div className="admin-actions"><button onClick={reset}>Restaurar padrão</button><button className="primary" onClick={save}>{saved ? 'Salvo ✓' : 'Salvar alterações'}</button></div></div></div>
 }
 
-export function App() { const [cards] = useState(loadCards); const [settings] = useState(() => load('haus-settings', defaultSettings)); const path = currentPath(); if (path === '/crm' || path.startsWith('/crm/') || path.startsWith('/orcamento/') || path.startsWith('/contrato/')) return <CrmRoute />; let content: ReactElement; if (path === '/admin') content = <Admin />; else if (path === '/cases') content = <Cases />; else if (path === '/contato') content = <Contact />; else if (path === '/sobre') content = <About />; else content = <Home cards={cards} settings={settings} />; return <><PageTransition />{content}{path !== '/admin' && <FloatingActions />}</> }
+export function App() { const [cards] = useState(loadCards); const [settings] = useState(() => load('haus-settings', defaultSettings)); const path = currentPath(); if (path === '/crm' || path.startsWith('/crm/') || (path.startsWith('/orcamento/') && path !== '/orcamento/') || path.startsWith('/contrato/')) return <CrmRoute />; let content: ReactElement; if (path === '/admin') content = <Admin />; else if (path === '/cases') content = <Cases />; else if (path === '/contato') content = <Contact />; else if (path === '/orcamento' || path === '/orcamento/') content = <BudgetRequest />; else if (path === '/sobre') content = <About />; else content = <Home cards={cards} settings={settings} />; return <><PageTransition />{content}{path !== '/admin' && <FloatingActions />}</> }
