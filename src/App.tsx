@@ -66,7 +66,7 @@ const caseStudies: CaseStudy[] = [
   { id: 'os-turbo', image: '/assets/card-04.png', images: ['/assets/cases/os-turbo/ui-01.png', '/assets/cases/os-turbo/ui-02.png', '/assets/cases/os-turbo/ui-03.png', '/assets/cases/os-turbo/ui-04.png', '/assets/cases/os-turbo/ui-05.png'], category: 'Website', title: 'OS Turbo', description: 'Sistema de gestão para oficinas que centraliza ordens de serviço, orçamentos, catálogo, checklist fotográfico, WhatsApp e relatórios financeiros.', browserType: 'SaaS', year: '2025', url: 'https://app.osturbo.com.br/' },
   { id: 'checkin', image: '/assets/cases/checkin/cover-checkin.webp', images: ['/assets/cases/checkin/cover-checkin.webp', '/assets/cases/checkin/original-01.png', '/assets/cases/checkin/original-02.png', '/assets/cases/checkin/original-03.png', '/assets/cases/checkin/original-04.png'], category: 'Website', title: 'Checkin', description: 'Plataforma para administrar aluguéis de temporada do contrato ao check-in, com contratos digitais, portal do hóspede, gestão de imóveis, assinaturas e relatórios.', browserType: 'SaaS', year: '2025', url: 'https://app.checkinlitoral.com.br/' },
   { id: 'guardasol', image: '/assets/cases/guardasol/cover-guardasol.webp', images: ['/assets/cases/guardasol/cover-guardasol.webp', '/assets/cases/guardasol/ui-01.png', '/assets/cases/guardasol/ui-02.png', '/assets/cases/guardasol/ui-03.png', '/assets/cases/guardasol/ui-04.png', '/assets/cases/guardasol/ui-05.png', '/assets/cases/guardasol/ui-06.png', '/assets/cases/guardasol/ui-07.png'], category: 'Website', title: 'Guardasol', description: 'Sistema para operações de praia que centraliza pedidos, cardápio, estoque, guarda-sóis e a conta do cliente em um único painel.', browserType: 'SaaS', year: '2025' },
-  { id: 'santa-casa', image: '/assets/card-07.jpg', images: ['/assets/cases/santa-casa/ui-01.png', '/assets/cases/santa-casa/ui-02.png', '/assets/cases/santa-casa/ui-03.png', '/assets/cases/santa-casa/ui-04.png', '/assets/cases/santa-casa/ui-05.png', '/assets/cases/santa-casa/ui-06.png', '/assets/cases/santa-casa/ui-07.png'], category: 'Website', title: 'Santa Casa — Processos Seletivos', description: 'Sistema de Gestão de Processos Seletivos com Agente Recrutador de IA.', browserType: 'SaaS', year: '2026' },
+  { id: 'santa-casa', image: '/assets/card-07.jpg', images: ['/assets/cases/santa-casa/ui-01.png', '/assets/cases/santa-casa/ui-02.png', '/assets/cases/santa-casa/ui-03.png', '/assets/cases/santa-casa/ui-04.png', '/assets/cases/santa-casa/ui-05.png', '/assets/cases/santa-casa/ui-06.png', '/assets/cases/santa-casa/ui-07.png'], category: 'Website', title: 'Santa Casa — Processos Seletivos', description: 'Sistema de Gestão de Processos Seletivos com Agente Recrutador de IA.', browserType: 'SaaS', year: '2026', url: 'https://seletivoscsbc.com.br/' },
   { id: 'criosfera', image: '/assets/cases/criosfera/website-cover.webp', images: ['/assets/cases/criosfera/website-cover.webp', '/assets/cases/criosfera/ui-01.png', '/assets/cases/criosfera/ui-02.png', '/assets/cases/criosfera/ui-03.png', '/assets/cases/criosfera/ui-04.png', '/assets/cases/criosfera/ui-05.png', '/assets/cases/criosfera/ui-06.png'], category: 'Website', title: 'Missão Criosfera 1', description: 'Website para o primeiro laboratório remoto e autônomo de pesquisas do Brasil no centro da Antártica, coordenado pela UERJ/LARAMG com apoio de instituições científicas nacionais.', browserType: 'Website', year: '2025', url: 'https://crio1missao25.com.br/' },
   { id: 'criosfera-identidade', image: '/assets/cases/criosfera-identidade/01-emblema-gelo.webp', images: ['/assets/cases/criosfera-identidade/01-emblema-gelo.webp', '/assets/cases/criosfera-identidade/02-caixa.webp', '/assets/cases/criosfera-identidade/03-caderno.webp', '/assets/cases/criosfera-identidade/04-garrafas.webp', '/assets/cases/criosfera-identidade/05-camiseta.webp', '/assets/cases/criosfera-identidade/07-uniforme.webp', '/assets/cases/criosfera-identidade/08-colete.webp', '/assets/cases/criosfera-identidade/09-bone.webp', '/assets/cases/criosfera-identidade/10-gorro.webp'], category: 'Direção de Arte', title: 'Missão Criosfera 1', description: 'Sistema visual para a missão científica Criosfera 1, o primeiro laboratório remoto e autônomo de pesquisas do Brasil no centro da Antártica. O emblema reúne referências à pesquisa e ao continente gelado, aplicado em peças e equipamentos da expedição 2025/26.', year: '2025/26', showCaseLink: false },
   { id: 'bfx-website', image: '/assets/cases/bfx-website/arrows-cover.webp', images: ['/assets/cases/bfx-website/landing-full.webp'], category: 'Website', title: 'BFX Empresarial', description: 'Website institucional para uma empresa de manutenção e gestão predial, com foco em prevenção, controle, desempenho e atendimento técnico.', browserType: 'Website', year: '2026', url: 'https://bfxempresarial.com.br/', coverPosition: 'top' },
@@ -709,6 +709,268 @@ function Contact() {
   </main>
 }
 
+type ThreeGroup = import('three').Group
+type ThreeVector3 = import('three').Vector3
+type ThreeLineSegments = import('three').LineSegments
+type ThreeLineBasicMaterial = import('three').LineBasicMaterial
+type ThreeTexture = import('three').Texture
+
+function BudgetHeroScene() {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const sceneModeRef = useRef<((mode: 'site' | 'system') => void) | null>(null)
+  const [mode, setMode] = useState<'site' | 'system'>('site')
+  const modeRef = useRef(mode)
+  modeRef.current = mode
+
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host) return
+    let disposed = false
+    let visible = true
+    let animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let renderer: import('three').WebGLRenderer | undefined
+    let resizeObserver: ResizeObserver | undefined
+    let intersectionObserver: IntersectionObserver | undefined
+    const cleanups: Array<() => void> = []
+
+    const createScene = async () => {
+      try {
+        const THREE = await import('three')
+        if (disposed || !host) return
+        const [siteTexture, systemTexture] = await Promise.all([
+          new THREE.TextureLoader().loadAsync(assetPath('/assets/cases/centro-oeste/ui-00.webp')),
+          new THREE.TextureLoader().loadAsync(assetPath('/assets/cases/santa-casa/ui-01.webp')),
+        ])
+        if (disposed) { siteTexture.dispose(); systemTexture.dispose(); return }
+        siteTexture.colorSpace = THREE.SRGBColorSpace
+        systemTexture.colorSpace = THREE.SRGBColorSpace
+
+        const scene = new THREE.Scene()
+        const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40)
+        camera.position.set(0, 0, 6.8)
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+        renderer.setClearColor(0x000000, 0)
+        host.insertBefore(renderer.domElement, host.firstChild)
+        renderer.domElement.setAttribute('aria-hidden', 'true')
+
+        const resources: Array<{ dispose: () => void }> = [siteTexture, systemTexture]
+        const keep = <T extends { dispose: () => void }>(resource: T) => (resources.push(resource), resource)
+        const stage = new THREE.Group()
+        scene.add(stage)
+        const screens: Array<{ root: ThreeGroup; rim: ThreeLineSegments; mode: 'site' | 'system'; material: ThreeLineBasicMaterial }> = []
+        const makeScreen = (texture: ThreeTexture, kind: 'site' | 'system') => {
+          const root = new THREE.Group()
+          root.rotation.set(kind === 'site' ? -0.025 : 0.04, kind === 'site' ? -0.17 : 0.21, kind === 'site' ? -0.025 : 0.035)
+          stage.add(root)
+          const bezelMaterial = keep(new THREE.MeshStandardMaterial({ color: 0x101813, metalness: 0.72, roughness: 0.28, transparent: true, opacity: 0.97 }))
+          const bezel = new THREE.Mesh(keep(new THREE.BoxGeometry(3.64, 2.48, 0.16)), bezelMaterial)
+          root.add(bezel)
+          const rimMaterial = keep(new THREE.LineBasicMaterial({ color: kind === 'site' ? 0x21e878 : 0xc7d3ca, transparent: true, opacity: kind === 'site' ? 0.82 : 0.5 }))
+          const rim = new THREE.LineSegments(keep(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.64, 2.48, 0.16))), rimMaterial)
+          root.add(rim)
+          const screen = new THREE.Mesh(keep(new THREE.PlaneGeometry(3.47, 2.25)), keep(new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })))
+          screen.position.z = 0.084
+          root.add(screen)
+          const led = new THREE.Mesh(keep(new THREE.SphereGeometry(0.018, 12, 10)), keep(new THREE.MeshBasicMaterial({ color: 0x32f17c })))
+          led.position.set(1.72, 1.17, 0.09)
+          root.add(led)
+          const hit = new THREE.Mesh(keep(new THREE.PlaneGeometry(3.47, 2.25)), keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.001, colorWrite: false, side: THREE.DoubleSide })))
+          hit.position.z = 0.092
+          root.add(hit)
+          screens.push({ root, rim, mode: kind, material: rimMaterial })
+          return { root, hit }
+        }
+        const site = makeScreen(siteTexture, 'site')
+        const system = makeScreen(systemTexture, 'system')
+        const ambient = new THREE.AmbientLight(0xffffff, 1.4)
+        scene.add(ambient)
+        const keyLight = new THREE.PointLight(0x24df73, 18, 10)
+        keyLight.position.set(-2.8, 2.8, 3.8)
+        scene.add(keyLight)
+        const accentLight = new THREE.PointLight(0x8affb7, 8, 7)
+        accentLight.position.set(3, -2, 2)
+        scene.add(accentLight)
+        const halo = new THREE.Mesh(keep(new THREE.TorusGeometry(2.32, 0.008, 5, 160)), keep(new THREE.MeshBasicMaterial({ color: 0x22df72, transparent: true, opacity: 0.32 })))
+        halo.position.set(0.1, 0, -0.6)
+        halo.rotation.set(0.92, 0.12, -0.18)
+        scene.add(halo)
+        const raycaster = new THREE.Raycaster()
+        const pointer = new THREE.Vector2()
+        const cursor = new THREE.Group()
+        const cursorRing = new THREE.LineSegments(keep(new THREE.EdgesGeometry(new THREE.RingGeometry(0.075, 0.095, 24))), keep(new THREE.LineBasicMaterial({ color: 0xd8ffe5, transparent: true, opacity: 0.96 })))
+        cursor.add(cursorRing)
+        scene.add(cursor)
+        cursor.visible = false
+        let hovered: 'site' | 'system' | null = null
+        let targetMode: 'site' | 'system' = mode
+        let tiltX = 0
+        let tiltY = 0
+        let frameTime = 0
+
+        const setSceneMode = (next: 'site' | 'system') => {
+          targetMode = next
+          if (!animate) {
+            const front = next === 'site' ? site.root : system.root
+            const back = next === 'site' ? system.root : site.root
+            front.position.set(0.16, 0.12, 0.5)
+            front.scale.setScalar(1)
+            back.position.set(-0.38, -0.33, -0.65)
+            back.scale.setScalar(0.72)
+            back.rotation.z = next === 'site' ? 0.035 : -0.025
+            renderer?.render(scene, camera)
+          }
+        }
+        sceneModeRef.current = setSceneMode
+        setSceneMode(modeRef.current)
+
+        const renderCurrent = () => renderer?.render(scene, camera)
+        const updatePointer = (event: PointerEvent) => {
+          if (!renderer) return
+          if (event.target instanceof Element && event.target.closest('.hero-viewer-controls')) {
+            hovered = null
+            cursor.visible = false
+            renderCurrent()
+            return
+          }
+          const bounds = renderer.domElement.getBoundingClientRect()
+          pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
+          pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+          tiltY = pointer.x * -0.12
+          tiltX = pointer.y * 0.065
+          raycaster.setFromCamera(pointer, camera)
+          stage.updateMatrixWorld(true)
+          const hits = raycaster.intersectObjects([site.hit, system.hit], false)
+          hovered = hits.length ? screens.find((screen) => screen.root === hits[0].object.parent)?.mode ?? null : null
+          cursor.visible = hits.length > 0
+          if (hits[0]) cursor.position.copy(hits[0].point).add(new THREE.Vector3(0, 0, 0.06))
+          screens.forEach((screen) => { screen.material.opacity = screen.mode === hovered ? 1 : screen.mode === targetMode ? 0.82 : 0.34 })
+          if (!animate) {
+            stage.rotation.set(tiltX, tiltY, 0)
+            renderCurrent()
+          }
+        }
+        const onPointerDown = (event: PointerEvent) => {
+          if (event.target instanceof Element && event.target.closest('.hero-viewer-controls')) return
+          updatePointer(event)
+          if (!hovered) return
+          setMode(hovered)
+          setSceneMode(hovered)
+        }
+        const onPointerLeave = () => {
+          hovered = null
+          cursor.visible = false
+          screens.forEach((screen) => { screen.material.opacity = screen.mode === targetMode ? 0.82 : 0.34 })
+          if (!animate) {
+            stage.rotation.set(0, 0, 0)
+            renderCurrent()
+          }
+        }
+        host.addEventListener('pointermove', updatePointer)
+        host.addEventListener('pointerdown', onPointerDown)
+        host.addEventListener('pointerleave', onPointerLeave)
+        cleanups.push(() => {
+          host.removeEventListener('pointermove', updatePointer)
+          host.removeEventListener('pointerdown', onPointerDown)
+          host.removeEventListener('pointerleave', onPointerLeave)
+        })
+
+        const resize = () => {
+          if (!renderer || !host) return
+          const { width, height } = host.getBoundingClientRect()
+          if (width < 1 || height < 1) return
+          renderer.setSize(width, height, false)
+          camera.aspect = width / height
+          camera.updateProjectionMatrix()
+          renderCurrent()
+        }
+        resizeObserver = new ResizeObserver(resize)
+        resizeObserver.observe(host)
+        window.addEventListener('resize', resize)
+        cleanups.push(() => window.removeEventListener('resize', resize))
+        intersectionObserver = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting
+          if (visible) renderCurrent()
+        }, { threshold: 0.05 })
+        intersectionObserver.observe(host)
+        const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+        const onMotionChange = (event: MediaQueryListEvent) => {
+          animate = !event.matches
+          renderer?.setAnimationLoop(animate ? animateFrame : null)
+          if (!animate) { setSceneMode(targetMode); renderCurrent() }
+        }
+        motionPreference.addEventListener('change', onMotionChange)
+        cleanups.push(() => motionPreference.removeEventListener('change', onMotionChange))
+
+        let previousTime = 0
+        const animateFrame = (time: number) => {
+          if (!renderer || !visible || !animate || time - previousTime < 32) return
+          previousTime = time
+          const delta = Math.min((time - frameTime) * 0.001 || 0.032, 0.06)
+          frameTime = time
+          const front = targetMode === 'site' ? site.root : system.root
+          const back = targetMode === 'site' ? system.root : site.root
+          front.position.lerp(new THREE.Vector3(0.16, 0.12, 0.5), 1 - Math.exp(-delta * 4.8))
+          front.scale.lerp(new THREE.Vector3(1, 1, 1), 1 - Math.exp(-delta * 4.8))
+          back.position.lerp(new THREE.Vector3(-0.38, -0.33, -0.65), 1 - Math.exp(-delta * 4.8))
+          back.scale.lerp(new THREE.Vector3(0.72, 0.72, 0.72), 1 - Math.exp(-delta * 4.8))
+          stage.rotation.x += ((hovered ? tiltX : 0) - stage.rotation.x) * 0.06
+          stage.rotation.y += ((hovered ? tiltY : 0) - stage.rotation.y) * 0.06
+          halo.rotation.z += 0.0009
+          cursorRing.rotation.z += 0.018
+          renderer.render(scene, camera)
+        }
+        renderer.setAnimationLoop(animate ? animateFrame : null)
+        resize()
+        cleanups.push(() => {
+          sceneModeRef.current = null
+          renderer?.setAnimationLoop(null)
+          resources.forEach((resource) => resource.dispose())
+          renderer?.dispose()
+          renderer?.domElement.remove()
+          renderer = undefined
+        })
+      } catch {
+        renderer?.dispose()
+        renderer?.domElement.remove()
+        renderer = undefined
+        host?.classList.add('budget-hero-graphic-fallback')
+      }
+    }
+
+    void createScene()
+    return () => {
+      disposed = true
+      resizeObserver?.disconnect()
+      intersectionObserver?.disconnect()
+      cleanups.forEach((cleanup) => cleanup())
+      host.classList.remove('budget-hero-graphic-fallback')
+    }
+  }, [])
+
+  useEffect(() => { sceneModeRef.current?.(mode) }, [mode])
+  const chooseMode = (next: 'site' | 'system') => {
+    setMode(next)
+    sceneModeRef.current?.(next)
+  }
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      chooseMode(event.key === 'ArrowLeft' ? 'site' : 'system')
+    }
+  }
+
+  return <div className="budget-hero-graphic" ref={hostRef} role="group" tabIndex={0} aria-label="Prévia interativa de site e sistema. Passe o cursor ou toque nas telas para explorar. Use as setas do teclado para alternar entre exemplos.">
+    <div className="hero-scene-heading"><span>PROJETOS EM CAMADAS</span><i>01 — 02</i></div>
+    <div className="hero-viewer-controls" role="tablist" aria-label="Escolha a prévia">
+      <button type="button" role="tab" aria-selected={mode === 'site'} onClick={() => chooseMode('site')}>Website <span>Centro Oeste</span></button>
+      <button type="button" role="tab" aria-selected={mode === 'system'} onClick={() => chooseMode('system')}>Sistema <span>Santa Casa</span></button>
+    </div>
+    <span className="hero-scene-hint">MOVA O CURSOR PARA EXPLORAR</span>
+  </div>
+}
+
 function BudgetRequest() {
   const [need, setNeed] = useState('um site para captar clientes')
   const [leadName, setLeadName] = useState('')
@@ -727,24 +989,25 @@ function BudgetRequest() {
   const projectCards = [
     { type: 'Site', name: 'Centro Oeste Laticínios', image: '/assets/cases/centro-oeste/ui-00.webp', alt: 'Página inicial do site da Centro Oeste Laticínios', description: 'Fundada em 1993, em Campolândia, Goiás, a Centro Oeste Laticínios começou produzindo queijos de alta qualidade e expandiu sua operação com uma moderna fábrica em Piranhas.', url: 'https://centrooestelaticinios.com.br/', action: 'Quero um site assim' },
     { type: 'Site', name: 'Vivacemare', image: '/assets/cases/vivacemare/cover.webp', alt: 'Apresentação do site da Vivacemare Investimentos', description: 'Website institucional para uma assessoria de investimentos que transforma patrimônio em relações de longo prazo, com visão 360° para pessoas físicas, empresas e clientes Private.', url: 'https://vivaceinvestimentos.com.br/', action: 'Quero um site assim' },
-    { type: 'Sistema', name: 'Santa Casa', image: '/assets/cases/santa-casa/ui-01.webp', alt: 'Interface da plataforma de processos seletivos da Santa Casa', description: 'Sistema de Gestão de Processos Seletivos com Agente Recrutador de IA.', action: 'Quero um sistema assim' },
+    { type: 'Sistema', name: 'Santa Casa', image: '/assets/cases/santa-casa/ui-01.webp', alt: 'Interface da plataforma de processos seletivos da Santa Casa', description: 'Sistema de Gestão de Processos Seletivos com Agente Recrutador de IA.', url: 'https://seletivoscsbc.com.br/', action: 'Quero um sistema assim' },
     { type: 'Sistema · Oficinas mecânicas', name: 'OSTurbo', image: '/assets/cases/os-turbo/01.webp', alt: 'Interface do sistema OSTurbo para gestão de oficinas mecânicas', description: 'Sistema de gestão para oficinas que centraliza ordens de serviço, orçamentos, catálogo, checklist fotográfico, WhatsApp e relatórios financeiros.', url: 'https://app.osturbo.com.br', action: 'Quero um sistema assim' },
   ]
   const needs = [
     ['um site para captar clientes', 'Site'],
-    ['um sistema / app sob medida', 'Sistema / app'],
-    ['um site e um sistema', 'Site + sistema'],
-    ['ajuda para decidir entre um site e um sistema', 'Ainda não sei'],
+    ['um sistema / app sob medida', 'Sistema'],
   ] as const
   return <main className="contact-page budget-page">
     <Grid />
     <SiteHeader />
     <div className="budget-content">
       <section className="budget-hero" id="topo">
-        <p className="budget-kicker">Sites · Sistemas</p>
-        <h1>Sites que captam.<br /><span>Sistemas que</span> <b className="budget-rotating">organizam.</b></h1>
-        <p className="budget-lead">A <strong>Haus Art Design Studio</strong>, em Santos/SP, cria <strong>sites e sistemas</strong> para o seu negócio sair do papel, aparecer bem e trabalhar com mais facilidade. Design e tecnologia no mesmo lugar — do site que recebe o cliente ao sistema que toca a operação.</p>
-        <div className="budget-hero-actions"><a className="budget-button primary" href="https://wa.me/5513981257487?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20da%20haus.art.br%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noreferrer">Chamar no WhatsApp</a><a className="budget-button secondary" href="#exemplos">Ver exemplos de trabalho</a></div>
+        <div className="budget-hero-main">
+          <p className="budget-kicker">Sites · Sistemas</p>
+          <h1>Sites que captam.<br /><span>Sistemas que</span> <b className="budget-rotating">organizam.</b></h1>
+          <p className="budget-lead">A <strong>Haus Art Design Studio</strong>, em Santos/SP, cria <strong>sites e sistemas</strong> para o seu negócio sair do papel, aparecer bem e trabalhar com mais facilidade. Design e tecnologia no mesmo lugar — do site que recebe o cliente ao sistema que toca a operação.</p>
+          <div className="budget-hero-actions"><a className="budget-button primary" href="https://wa.me/5513981257487?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20da%20haus.art.br%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noreferrer">Chamar no WhatsApp</a><a className="budget-button secondary" href="#exemplos">Ver exemplos de trabalho</a></div>
+        </div>
+        <BudgetHeroScene />
         <div className="budget-hero-meta"><span><strong>Haus Art &amp; Tech</strong></span><span><i>●</i> Santos/SP</span><span>Sites <i>·</i> Sistemas <i>·</i> Apps sob medida</span></div>
         <nav className="budget-local-nav" aria-label="Seções desta página"><a href="#servicos">O que fazemos</a><a href="#exemplos">Exemplos</a><a href="#como-funciona">Como funciona</a><a href="#contato">Contato</a></nav>
       </section>
@@ -763,7 +1026,7 @@ function BudgetRequest() {
         <p className="budget-kicker">Exemplos de trabalho</p>
         <h2>Sites e sistemas<br /><span>feitos pela <b>Haus.</b></span></h2>
         <p className="budget-lead">Do site que apresenta o negócio ao sistema que organiza a rotina: é esse o trabalho que colocamos para funcionar pelo seu negócio também.</p>
-        <div className="budget-project-grid">{projectCards.map(project => <article className="budget-project" key={project.name}><figure><img src={assetPath(project.image)} alt={project.alt} loading="lazy" decoding="async" /></figure><div className="budget-project-body"><span className="budget-project-tag">{project.type}</span><h3>{project.name}</h3><p>{project.description}</p><div className="budget-project-links">{project.url && <a className="budget-live-link" href={project.url} target="_blank" rel="noreferrer">{project.name === 'OSTurbo' ? 'Conhecer o OSTurbo' : 'Ver site'} <ArrowUpRight size={15} aria-hidden="true" /></a>}<a className="budget-project-cta" href={`https://wa.me/5513981257487?text=${encodeURIComponent(`Olá! Vi o exemplo de ${project.name} e quero ${project.type === 'Site' ? 'um site' : 'um sistema'} para o meu negócio.`)}`} target="_blank" rel="noreferrer">{project.action}</a></div></div></article>)}</div>
+        <div className="budget-project-grid">{projectCards.map(project => <article className="budget-project" key={project.name}><figure><img src={assetPath(project.image)} alt={project.alt} loading="lazy" decoding="async" /></figure><div className="budget-project-body"><span className="budget-project-tag">{project.type}</span><h3>{project.name}</h3><p>{project.description}</p><div className="budget-project-links">{project.url && <a className="budget-live-link" href={project.url} target="_blank" rel="noreferrer">{project.name === 'OSTurbo' ? 'Conhecer o OSTurbo' : project.type === 'Site' ? 'Ver site' : 'Ver sistema'} <ArrowUpRight size={15} aria-hidden="true" /></a>}<a className="budget-project-cta" href={`https://wa.me/5513981257487?text=${encodeURIComponent(`Olá! Vi o exemplo de ${project.name} e quero ${project.type === 'Site' ? 'um site' : 'um sistema'} para o meu negócio.`)}`} target="_blank" rel="noreferrer">{project.action}</a></div></div></article>)}</div>
       </section>
 
       <section className="budget-section" id="como-funciona">

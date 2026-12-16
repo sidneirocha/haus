@@ -313,7 +313,22 @@ footer { position: absolute; z-index: 5; left: 40px; right: 40px; bottom: 35px; 
 /* Landing page de orçamento baseada no conteúdo enviado */
 .budget-page { min-height: 100vh; height: auto; overflow: hidden; padding: 23px 40px 0; }
 .budget-content { position: relative; z-index: 1; width: min(1160px, 100%); margin: 0 auto; }
-.budget-hero { padding: 150px 0 40px; }
+.budget-hero { position: relative; isolation: isolate; padding: 150px 0 40px; }
+.budget-hero-main { position: relative; z-index: 1; max-width: 690px; }
+.budget-hero-graphic { position: absolute; z-index: 0; top: 145px; right: -34px; width: min(46%, 510px); height: 390px; overflow: visible; cursor: grab; pointer-events: auto; outline: none; }
+.budget-hero-graphic:active { cursor: grabbing; }
+.budget-hero-graphic::before { position: absolute; inset: 4% -7% 0; background: radial-gradient(ellipse, rgba(5,73,40,.34), rgba(2,25,14,.16) 42%, transparent 73%); content: ''; }
+.budget-hero-graphic canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+.budget-hero-graphic:focus-visible { outline: 1px solid rgba(37,230,117,.72); outline-offset: 7px; }
+.budget-hero-graphic-fallback::after { position: absolute; inset: 16% 10%; border: 1px solid rgba(15,219,104,.25); background: repeating-linear-gradient(0deg, transparent 0 27px, rgba(15,219,104,.08) 28px), repeating-linear-gradient(90deg, transparent 0 27px, rgba(15,219,104,.08) 28px); content: ''; transform: perspective(500px) rotateY(-18deg) rotateX(8deg); }
+.hero-scene-heading { position: absolute; top: 2%; right: 3%; z-index: 2; display: flex; gap: 14px; align-items: center; color: #10df69; font: 9px 'Inter Tight', Inter, sans-serif; letter-spacing: .16em; }
+.hero-scene-heading i { color: rgba(255,255,255,.48); font-style: normal; }
+.hero-viewer-controls { position: absolute; bottom: 5%; left: 4%; z-index: 3; display: flex; gap: 4px; padding: 4px; border: 1px solid rgba(178,213,189,.2); background: rgba(4,9,6,.86); box-shadow: 0 12px 36px rgba(0,0,0,.4); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.hero-viewer-controls button { display: grid; gap: 4px; min-width: 126px; padding: 9px 12px; border: 1px solid transparent; background: transparent; color: #f0f5f1; text-align: left; cursor: pointer; font: 11px 'Inter Tight', Inter, sans-serif; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.hero-viewer-controls button span { color: rgba(226,239,230,.56); font-size: 9px; }
+.hero-viewer-controls button[aria-selected="true"] { border-color: rgba(35,226,115,.44); background: rgba(14,93,45,.35); color: #42eb88; }
+.hero-viewer-controls button:focus-visible { outline: 1px solid #42eb88; outline-offset: 2px; }
+.hero-scene-hint { position: absolute; right: 4%; bottom: 6%; z-index: 2; color: rgba(220,245,228,.54); font: 8px 'Inter Tight', Inter, sans-serif; letter-spacing: .12em; }
 .budget-kicker { margin: 0 0 14px; color: #0fdb68; font: 11px 'Inter Tight', Inter, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
 .budget-hero h1, .budget-section h2 { margin: 0; color: #f5f5f2; font-size: clamp(40px, 7vw, 88px); font-weight: 700; letter-spacing: -.055em; line-height: .98; }
 .budget-hero h1 span, .budget-section h2 > span { color: #858585; }
@@ -410,6 +425,8 @@ footer { position: absolute; z-index: 5; left: 40px; right: 40px; bottom: 35px; 
 @media (max-width: 809px) {
   .budget-page { padding: 23px 24px 0; }
   .budget-hero { padding-top: 135px; }
+  .budget-hero-main { max-width: 100%; }
+  .budget-hero-graphic { position: relative; top: auto; right: auto; width: min(100%, 460px); height: 310px; margin: 22px 0 0 auto; }
   .budget-hero h1 { font-size: clamp(42px, 10vw, 72px); }
   .budget-lead { font-size: 15px; }
   .budget-section { padding: 58px 0; }
@@ -426,6 +443,11 @@ footer { position: absolute; z-index: 5; left: 40px; right: 40px; bottom: 35px; 
   .budget-local-nav { gap: 16px; }
 }
 @media (max-width: 460px) {
+  .budget-hero-graphic { height: 275px; width: calc(100% + 14px); margin-top: 18px; }
+  .hero-scene-heading { font-size: 8px; }
+  .hero-viewer-controls { bottom: 4%; left: 3%; }
+  .hero-viewer-controls button { min-width: 112px; padding: 8px 10px; }
+  .hero-scene-hint { display: none; }
   .budget-hero h1 { font-size: clamp(39px, 10.2vw, 50px); }
   .budget-section h2 { font-size: clamp(34px, 9vw, 42px); }
   .budget-hero-actions { align-items: stretch; }
