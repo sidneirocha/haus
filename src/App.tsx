@@ -710,96 +710,73 @@ function Contact() {
 }
 
 function BudgetRequest() {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
-  const [turnstileToken, setTurnstileToken] = useState('')
-  const [projectType, setProjectType] = useState('Website')
-  const turnstileContainer = useRef<HTMLDivElement>(null)
-  const turnstileWidget = useRef<string | null>(null)
-  const formStartedAt = useRef(Date.now())
-  useEffect(() => {
-    const renderWidget = () => {
-      if (!turnstileContainer.current || !window.turnstile || turnstileWidget.current) return
-      turnstileWidget.current = window.turnstile.render(turnstileContainer.current, {
-        sitekey: turnstileSiteKey,
-        callback: token => setTurnstileToken(token),
-        'expired-callback': () => setTurnstileToken(''),
-        'error-callback': () => setTurnstileToken(''),
-      })
-    }
-    if (window.turnstile) renderWidget()
-    else {
-      const existing = document.querySelector('script[data-turnstile]') as HTMLScriptElement | null
-      const script = existing || document.createElement('script')
-      if (!existing) { script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.async = true; script.defer = true; script.dataset.turnstile = 'true'; document.head.appendChild(script) }
-      script.addEventListener('load', renderWidget)
-      return () => script.removeEventListener('load', renderWidget)
-    }
-    return () => { if (turnstileWidget.current && window.turnstile) { window.turnstile.remove(turnstileWidget.current); turnstileWidget.current = null } }
-  }, [])
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const form = event.currentTarget
-    const formData = new FormData(form)
-    const honeypot = String(formData.get('website') || '').trim()
-    const lastSubmission = Number(window.sessionStorage.getItem('haus-last-budget-submit') || 0)
-    if (honeypot || Date.now() - formStartedAt.current < 1800 || Date.now() - lastSubmission < 60000 || !turnstileToken) { setStatus('error'); return }
-    const name = String(formData.get('nome') || '').trim()
-    const company = String(formData.get('empresa') || '').trim()
-    const email = String(formData.get('email') || '').trim()
-    const phone = String(formData.get('telefone') || '').trim()
-    const details = String(formData.get('detalhes') || '').trim()
-    const message = [
-      'Solicitação de orçamento pelo site haus.art.br',
-      `Projeto: ${projectType}`,
-      `Empresa: ${company}`,
-      `Telefone/WhatsApp: ${phone}`,
-      `Detalhes: ${details}`,
-    ].join('\n')
-    setStatus('sending')
-    try {
-      await fetch(contactEndpoint, {
-        method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'strict-origin-when-cross-origin',
-        body: JSON.stringify({ action: 'contact.create', nome: name, email, mensagem: message, turnstileToken, requestId: createRequestId() }),
-      })
-      form.reset()
-      setProjectType('Website')
-      setTurnstileToken('')
-      if (turnstileWidget.current && window.turnstile) window.turnstile.reset(turnstileWidget.current)
-      window.sessionStorage.setItem('haus-last-budget-submit', String(Date.now()))
-      setStatus('success')
-    } catch { setStatus('error') }
-  }
-  const options = ['Website', 'Interfaces', 'Sistema / app', 'Identidade visual', 'Ainda não sei']
+  const [need, setNeed] = useState('um site para captar clientes')
+  const [leadName, setLeadName] = useState('')
+  const [leadDetails, setLeadDetails] = useState('')
+  const message = useMemo(() => {
+    const name = leadName.trim()
+    const detail = leadDetails.trim()
+    let text = 'Olá! Vim pela página da haus.art.br'
+    if (name) text += `, sou ${name}`
+    text += `. Quero ${need} para o meu negócio. Podemos conversar?`
+    if (detail) text += `\n\n${detail}`
+    return text
+  }, [leadName, leadDetails, need])
+  const whatsappHref = `https://wa.me/5513981257487?text=${encodeURIComponent(message)}`
+  const emailHref = `mailto:contato@haus.art.br?subject=${encodeURIComponent('Quero falar sobre um projeto — haus.art.br')}&body=${encodeURIComponent(message)}`
+  const projectCards = [
+    { type: 'Site', name: 'Centro Oeste Laticínios', image: '/assets/cases/centro-oeste/ui-00.webp', alt: 'Página inicial do site da Centro Oeste Laticínios', description: 'Fundada em 1993, em Campolândia, Goiás, a Centro Oeste Laticínios começou produzindo queijos de alta qualidade e expandiu sua operação com uma moderna fábrica em Piranhas.', url: 'https://centrooestelaticinios.com.br/', action: 'Quero um site assim' },
+    { type: 'Site', name: 'Vivacemare', image: '/assets/cases/vivacemare/cover.webp', alt: 'Apresentação do site da Vivacemare Investimentos', description: 'Website institucional para uma assessoria de investimentos que transforma patrimônio em relações de longo prazo, com visão 360° para pessoas físicas, empresas e clientes Private.', url: 'https://vivaceinvestimentos.com.br/', action: 'Quero um site assim' },
+    { type: 'Sistema', name: 'Santa Casa', image: '/assets/cases/santa-casa/ui-01.webp', alt: 'Interface da plataforma de processos seletivos da Santa Casa', description: 'Plataforma de processos seletivos na área da saúde, com consulta de vagas, cargos, termos, datas de inscrição e arquivo histórico para candidatos.', action: 'Quero um sistema assim' },
+    { type: 'Sistema · Oficinas mecânicas', name: 'OSTurbo', image: '/assets/cases/os-turbo/01.webp', alt: 'Interface do sistema OSTurbo para gestão de oficinas mecânicas', description: 'Sistema de gestão para oficinas que centraliza ordens de serviço, orçamentos, catálogo, checklist fotográfico, WhatsApp e relatórios financeiros.', url: 'https://app.osturbo.com.br', action: 'Quero um sistema assim' },
+  ]
+  const needs = [
+    ['um site para captar clientes', 'Site'],
+    ['um sistema / app sob medida', 'Sistema / app'],
+    ['um site e um sistema', 'Site + sistema'],
+    ['ajuda para decidir entre um site e um sistema', 'Ainda não sei'],
+  ] as const
   return <main className="contact-page budget-page">
     <Grid />
     <SiteHeader />
-    <section className="contact-layout budget-layout">
-      <div className="contact-intro">
-        <p className="eyebrow">Haus / Orçamento</p>
-        <h1><span className="display-line">Vamos dar</span><br /><span className="display-line display-line-muted">forma à ideia.</span></h1>
-        <p>Conte o que você precisa. Vamos entender o cenário e preparar uma proposta alinhada ao seu projeto.</p>
-        <a className="contact-email" href="mailto:contato@haus.art.br">contato@haus.art.br <span aria-hidden="true"><ArrowUpRight className="diagonal-arrow" size={21} strokeWidth={1.8} /></span></a>
-        <div className="budget-note"><span>01</span><p>Se ainda estiver organizando a ideia, tudo bem. Podemos começar pela conversa.</p></div>
-      </div>
-      <form className="contact-form budget-form" onSubmit={submit}>
-        <p className="eyebrow">Sua solicitação</p>
-        <label className="contact-honeypot" aria-hidden="true">Website<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
-        <fieldset className="budget-types"><legend>O que você precisa?</legend><div>{options.map(option => <button key={option} type="button" aria-pressed={projectType === option} onClick={() => setProjectType(option)}>{option}</button>)}</div></fieldset>
-        <div className="budget-fields">
-          <label>Seu nome<input name="nome" type="text" placeholder="Como podemos chamar você?" autoComplete="name" minLength={2} required /></label>
-          <label>Empresa ou negócio<input name="empresa" type="text" placeholder="Nome da empresa" autoComplete="organization" required /></label>
-          <label>E-mail<input name="email" type="email" placeholder="voce@empresa.com" autoComplete="email" required /></label>
-          <label>Telefone / WhatsApp<input name="telefone" type="tel" placeholder="(00) 00000-0000" autoComplete="tel" required /></label>
-          <label className="budget-details">Conte um pouco sobre o projeto<textarea name="detalhes" placeholder="Objetivo, prazo ou desafio que quer resolver" rows={4} minLength={8} required /></label>
+    <div className="budget-content">
+      <section className="budget-hero" id="topo">
+        <p className="budget-kicker">Sites · Sistemas</p>
+        <h1>Sites que captam.<br /><span>Sistemas que</span> <b className="budget-rotating">organizam.</b></h1>
+        <p className="budget-lead">A <strong>Haus Art Design Studio</strong>, em Santos/SP, cria <strong>sites e sistemas</strong> para o seu negócio sair do papel, aparecer bem e trabalhar com mais facilidade. Design e tecnologia no mesmo lugar — do site que recebe o cliente ao sistema que toca a operação.</p>
+        <div className="budget-hero-actions"><a className="budget-button primary" href="https://wa.me/5513981257487?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20da%20haus.art.br%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noreferrer">Chamar no WhatsApp</a><a className="budget-button secondary" href="#exemplos">Ver exemplos de trabalho</a></div>
+        <div className="budget-hero-meta"><span><strong>Haus Art &amp; Tech</strong></span><span><i>●</i> Santos/SP</span><span>Sites <i>·</i> Sistemas <i>·</i> Apps sob medida</span></div>
+        <nav className="budget-local-nav" aria-label="Seções desta página"><a href="#servicos">O que fazemos</a><a href="#exemplos">Exemplos</a><a href="#como-funciona">Como funciona</a><a href="#contato">Contato</a></nav>
+      </section>
+
+      <section className="budget-section" id="servicos">
+        <p className="budget-kicker">O que fazemos</p>
+        <h2>Seu negócio ainda depende<br /><span>do papel e do improviso?</span></h2>
+        <p className="budget-lead">Duas frentes, um objetivo: o site que recebe o cliente e o sistema que organiza a operação no dia a dia.</p>
+        <div className="budget-service-grid">
+          <article className="budget-service"><span className="budget-index">01</span><h3>Sites que captam clientes</h3><p>Site rápido, bonito no celular e feito para transformar visita em conversa no WhatsApp.</p><ul><li>Site institucional e páginas de captação</li><li>Botão de WhatsApp e contato em destaque</li><li>Presença no Google, para ser encontrado</li></ul><p className="budget-examples">Exemplos <strong>Centro Oeste</strong> e <strong>Vivacemare</strong></p><a href="https://wa.me/5513981257487?text=Ol%C3%A1!%20Quero%20um%20site%20para%20o%20meu%20neg%C3%B3cio.%20Podemos%20conversar%3F" target="_blank" rel="noreferrer">Pedir orçamento de site <ArrowUpRight size={16} aria-hidden="true" /></a></article>
+          <article className="budget-service"><span className="budget-index">02</span><h3>Sistemas &amp; apps sob medida</h3><p>Quando a planilha e o caderno não dão mais conta, a gente constrói a ferramenta do seu processo.</p><ul><li>Gestão de pedidos, clientes e equipe</li><li>Funciona no celular e no computador</li><li>Feito para a rotina real do seu negócio</li></ul><p className="budget-examples">Exemplos <strong>Santa Casa</strong> e <strong>OSTurbo</strong></p><a href="https://wa.me/5513981257487?text=Ol%C3%A1!%20Quero%20um%20sistema%20%2F%20app%20para%20o%20meu%20neg%C3%B3cio.%20Podemos%20conversar%3F" target="_blank" rel="noreferrer">Pedir orçamento de sistema <ArrowUpRight size={16} aria-hidden="true" /></a></article>
         </div>
-        <div ref={turnstileContainer} className="contact-turnstile" aria-label="Verificação antispam" />
-        <button type="submit" disabled={status === 'sending'}>{status === 'success' ? 'Solicitação enviada ✓' : status === 'sending' ? 'Enviando…' : <>Solicitar orçamento <ArrowUpRight className="diagonal-arrow" size={17} strokeWidth={1.8} aria-hidden="true" /></>}</button>
-        {status === 'error' && <p className="contact-form-status" role="alert">Confira os campos e a verificação antispam antes de tentar novamente.</p>}
-        {status === 'success' && <p className="contact-form-status" role="status">Recebemos sua solicitação. Vamos entrar em contato.</p>}
-        <small className="budget-privacy">Usaremos seus dados somente para responder a esta solicitação.</small>
-      </form>
-    </section>
-    <Footer />
+      </section>
+
+      <section className="budget-section" id="exemplos">
+        <p className="budget-kicker">Exemplos de trabalho</p>
+        <h2>Sites e sistemas<br /><span>feitos pela <b>Haus.</b></span></h2>
+        <p className="budget-lead">Do site que apresenta o negócio ao sistema que organiza a rotina: é esse o trabalho que colocamos para funcionar pelo seu negócio também.</p>
+        <div className="budget-project-grid">{projectCards.map(project => <article className="budget-project" key={project.name}><figure><img src={assetPath(project.image)} alt={project.alt} loading="lazy" decoding="async" /></figure><div className="budget-project-body"><span className="budget-project-tag">{project.type}</span><h3>{project.name}</h3><p>{project.description}</p><div className="budget-project-links">{project.url && <a className="budget-live-link" href={project.url} target="_blank" rel="noreferrer">{project.name === 'OSTurbo' ? 'Conhecer o OSTurbo' : 'Ver site'} <ArrowUpRight size={15} aria-hidden="true" /></a>}<a className="budget-project-cta" href={`https://wa.me/5513981257487?text=${encodeURIComponent(`Olá! Vi o exemplo de ${project.name} e quero ${project.type === 'Site' ? 'um site' : 'um sistema'} para o meu negócio.`)}`} target="_blank" rel="noreferrer">{project.action}</a></div></div></article>)}</div>
+      </section>
+
+      <section className="budget-section" id="como-funciona">
+        <p className="budget-kicker">Como funciona</p><h2>Da conversa<br /><span>ao negócio no ar.</span></h2>
+        <div className="budget-steps"><article><span>PASSO 1</span><h3>Conversa sem compromisso</h3><p>Você chama no WhatsApp e conta o que precisa: um site, um sistema ou os dois. A gente entende o seu momento antes de propor qualquer coisa.</p></article><article><span>PASSO 2</span><h3>Proposta clara</h3><p>Você recebe o que será feito, em que ordem e quanto custa — sem letra miúda. Só começa quando fizer sentido para você.</p></article><article><span>PASSO 3</span><h3>Entrega e acompanhamento</h3><p>Colocamos no ar e acompanhamos o uso real: o que o cliente clica, onde ele chama, o que pode melhorar. O trabalho não para na entrega.</p></article></div>
+        <div className="budget-composer" id="orcamento"><h3>Monte sua mensagem</h3><p>Escolha o que você precisa e a gente já deixa a mensagem pronta. É só tocar em enviar — abre direto no seu WhatsApp.</p><fieldset className="budget-types"><legend>O que você precisa?</legend><div>{needs.map(([value, label]) => <button key={value} type="button" aria-pressed={need === value} onClick={() => setNeed(value)}>{label}</button>)}</div></fieldset><label className="budget-name-field">Seu nome e o nome do negócio<input type="text" value={leadName} onChange={event => setLeadName(event.target.value)} placeholder="Ex.: Maria, da Padaria Central" autoComplete="name" /></label><label className="budget-name-field">Quer contar mais alguma coisa? <span>(opcional)</span><textarea value={leadDetails} onChange={event => setLeadDetails(event.target.value)} placeholder="Ex.: hoje anoto os pedidos no papel e quero um sistema para organizar a rotina." rows={4} /></label><div className="budget-message-preview" aria-live="polite"><span>Sua mensagem</span><p>{message}</p></div><div className="budget-hero-actions"><a className="budget-button primary" href={whatsappHref} target="_blank" rel="noreferrer">Enviar pelo WhatsApp</a><a className="budget-button secondary" href={emailHref}>Enviar por e-mail</a></div></div>
+      </section>
+
+      <section className="budget-section budget-about" id="sobre"><div><p className="budget-kicker">Quem faz</p><h2>Design com<br /><span>cabeça de negócio.</span></h2><p className="budget-lead">A Haus é o estúdio de <strong>Sidnei Barros</strong>, designer em Santos/SP com mais de dez anos de estrada em design, formação em Design Gráfico e MBA em Marketing Digital. Aqui, estética e resultado andam juntos: cada site e cada sistema nasce para ser bonito <em>e</em> funcionar bem no dia a dia do negócio.</p><div className="budget-faq"><details><summary>Preciso já ter um site para começar?</summary><p>Não. Muita gente chega só com a ideia ou com o negócio funcionando no improviso. A gente começa pelo que faz mais diferença primeiro — às vezes é o site com WhatsApp, às vezes é o sistema que organiza a rotina — e evolui por etapas.</p></details><details><summary>Vocês fazem só o design ou também colocam no ar?</summary><p>Os dois. A Haus projeta e constrói: o site e o sistema saem daqui funcionando, como nos exemplos que você viu acima. Você não precisa contratar outra empresa para tirar do papel.</p></details><details><summary>Quanto custa?</summary><p>Depende do tamanho do projeto — por isso não trabalhamos com tabela pronta. Na conversa inicial a gente entende o que você precisa e monta uma proposta clara, sem compromisso. Chama no WhatsApp que a gente te passa os próximos passos.</p></details><details><summary>Atendem fora de Santos?</summary><p>A base é Santos/SP, mas o trabalho é digital: conversa, proposta e entrega acontecem online, pelo WhatsApp e e-mail. Conta pra gente onde você está que a gente combina o melhor formato.</p></details></div></div><dl className="budget-facts"><div><dt>Estúdio</dt><dd>Haus Art Design Studio</dd></div><div><dt>Base</dt><dd>Santos/SP</dd></div><div><dt>Atuação</dt><dd>Sites · Sistemas</dd></div><div><dt>Site</dt><dd><a href="https://haus.art.br" target="_blank" rel="noreferrer">haus.art.br <ArrowUpRight size={14} aria-hidden="true" /></a></dd></div></dl></section>
+
+      <section className="budget-section budget-final" id="contato"><p className="budget-kicker">Fale com a Haus</p><h2>Como podemos<br /><span>ajudar?</span></h2><p className="budget-lead">Conta o que o seu negócio precisa. A primeira conversa é sem compromisso — e já sai dela com um caminho claro.</p><div className="budget-contact-grid"><a href="https://wa.me/5513981257487?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20da%20haus.art.br%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noreferrer"><span>WhatsApp</span><strong>(13) 98125-7487</strong><small>Resposta direta do estúdio, sem robô de atendimento.</small></a><a href="mailto:contato@haus.art.br?subject=Quero%20falar%20sobre%20um%20projeto%20%E2%80%94%20haus.art.br"><span>E-mail</span><strong>contato@haus.art.br</strong><small>Prefere escrever com calma? Manda por aqui.</small></a></div></section>
+    </div>
+    <footer className="budget-footer"><a className="budget-footer-logo" href="#topo">haus<span>|</span></a><span>Estratégia · Forma · Presença — Santos/SP</span><a href="mailto:contato@haus.art.br">contato@haus.art.br</a><a href="https://haus.art.br" target="_blank" rel="noreferrer">haus.art.br</a></footer>
   </main>
 }
 
